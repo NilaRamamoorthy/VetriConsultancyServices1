@@ -1,0 +1,48 @@
+from django import forms
+from .models import Meeting
+
+
+class MeetingScheduleForm(forms.ModelForm):
+    class Meta:
+        model = Meeting
+        fields = ["scheduled_at", "duration_minutes", "meeting_link", "notes"]
+
+        widgets = {
+            "scheduled_at": forms.DateTimeInput(attrs={"type": "datetime-local", "class": "form-control"}),
+            "duration_minutes": forms.NumberInput(attrs={"class": "form-control", "min": 15, "max": 120}),
+            "meeting_link": forms.URLInput(attrs={"class": "form-control", "placeholder": "Optional meeting link"}),
+            "notes": forms.Textarea(attrs={"class": "form-control", "rows": 3, "placeholder": "Optional notes"}),
+        }
+
+
+from django import forms
+from .models import MockInterview
+
+# ----------------------
+# Candidate request mock interview form
+# ----------------------
+class MockInterviewRequestForm(forms.ModelForm):
+    class Meta:
+        model = MockInterview
+        fields = ["interview_type", "target_role"]
+
+        widgets = {
+            "interview_type": forms.Select(attrs={"class": "form-select"}),
+            "target_role": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g., Python Developer"}),
+        }
+
+
+# ----------------------
+# Admin update mock interview form
+# ----------------------
+class MockInterviewAdminUpdateForm(forms.ModelForm):
+    class Meta:
+        model = MockInterview
+        fields = ["scheduled_at", "meeting_link", "status", "feedback_report", "notes"]
+
+        widgets = {
+            "scheduled_at": forms.DateTimeInput(attrs={"class": "form-control", "type": "datetime-local"}),
+            "meeting_link": forms.URLInput(attrs={"class": "form-control"}),
+            "status": forms.Select(attrs={"class": "form-select"}),
+            "notes": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        }

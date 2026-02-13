@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+/* ----------------------
+   Chatbot style
+---------------------- */
+#chat-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    font-family: Arial, sans-serif;
+}
+
+/* Floating Button */
+#chat-button {
+   background-color: #5B3FF2;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    color: white;
+    font-size: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Chat Box */
+#chat-box {
+    width: 320px;
+    height: 400px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Chat Header */
+#chat-header {
+    background-color: #5B3FF2;
+    color: white;
+    font-weight: bold;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Messages */
+#chat-messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    background: #f4f4f8;
+}
+
+/* Input container */
+#chat-input-container {
+    display: flex;
+    border-top: 1px solid #ddd;
+    padding: 5px;
+}
+
+/* Input box */
+#chat-input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+/* Send button */
+#chat-input-container button {
+    background-color: #5B3FF2;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    margin-left: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Messages style */
+.bot-message, .user-message {
+    margin: 6px 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    max-width: 80%;
+}
+
+.bot-message {
+    background: #e1e1f6;
+    text-align: left;
+}
+
+.user-message {
+    background: #5B3FF2;
+    color: white;
+    text-align: right;
+    margin-left: auto;
+}
+
+</style>
+<div class="row g-4">
+
+  <!-- ----------------------
+       Profile Completeness Card
+  ---------------------- -->
+  <div class="col-md-6">
+    <div class="card shadow-sm p-4 text-center">
+      <h5 class="mb-3">Profile Completeness</h5>
+
+      <div class="progress-circle" style="--value: {{ profile_completeness }};">
+        <span>{{ profile_completeness }}%</span>
+      </div>
+
+      <p class="text-muted mt-3 mb-0">
+        Add details & skills to improve matching.
+      </p>
+
+      <a href="{% url 'my_profile' %}" class="btn btn-success mt-3">
+        Update Profile
+      </a>
+    </div>
+  </div>
+
+  <!-- ----------------------
+       Recommended Jobs Card (link only)
+  ---------------------- -->
+  <div class="col-md-6">
+    <div class="card shadow-sm p-4">
+      <h5 class="mb-2">Recommended Jobs</h5>
+      <p class="text-muted mb-3">
+        Based on your skills ({{ skills_count }} added)
+      </p>
+
+      <a href="{% url 'jobs:recommended_jobs' %}" class="btn btn-success">
+
+        View Recommended Jobs
+      </a>
+    </div>
+  </div>
+
+</div>
+<!-- Floating Chat Button -->
+
+
+{% endblock %}

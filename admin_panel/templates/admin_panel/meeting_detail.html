@@ -1,0 +1,151 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+
+<h4 class="mb-4">Meeting Details</h4>
+
+<div class="card shadow-sm p-4">
+
+
+  <h5>
+    {{ meeting.application.candidate.display_name}}
+  </h5>
+
+
+  <p class="text-muted">
+    Job: {{ meeting.application.job.title }}
+  </p>
+
+
+  <hr>
+
+
+  <p>
+    <strong>Date:</strong>
+    {{ meeting.scheduled_at|date:"d M Y, h:i A" }}
+  </p>
+
+
+  <p>
+    <strong>Status:</strong>
+    {{ meeting.status|title }}
+  </p>
+
+
+  {% if meeting.application.resume_file %}
+
+  <p>
+    <strong>Resume:</strong>
+
+    <a
+      href="{{ meeting.application.resume_file.url }}"
+      target="_blank"
+      class="btn btn-outline-primary btn-sm"
+    >
+      View Resume
+    </a>
+  </p>
+
+  {% endif %}
+
+
+  {% if meeting.meeting_link %}
+
+  <p>
+    <strong>Meeting Link:</strong>
+
+    <a
+      href="{{ meeting.meeting_link }}"
+      target="_blank"
+      class="btn btn-outline-success btn-sm"
+    >
+      Open Meeting
+    </a>
+
+  </p>
+
+  {% endif %}
+
+
+  <hr>
+
+
+  <h6>Consultant Report</h6>
+
+
+  {% if meeting.consultant_report %}
+
+    <p>{{ meeting.consultant_report }}</p>
+
+    <p>
+      Recommendation:
+      <strong>{{ meeting.consultant_recommendation|title }}</strong>
+    </p>
+
+  {% else %}
+
+    <p class="text-muted">No report submitted yet</p>
+
+  {% endif %}
+
+
+  <hr>
+
+
+ {% if meeting.consultant_report %}
+
+  {% if meeting.application.status == "selected" %}
+  
+    <button class="btn btn-success btn-sm" disabled>
+      Selected
+    </button>
+
+    <button class="btn btn-outline-danger btn-sm" disabled>
+      Reject
+    </button>
+
+  {% elif meeting.application.status == "rejected" %}
+
+    <button class="btn btn-outline-success btn-sm" disabled>
+      Select
+    </button>
+
+    <button class="btn btn-danger btn-sm" disabled>
+      Rejected
+    </button>
+
+  {% else %}
+
+    <form method="post" action="{% url 'admin_panel:finalize_application' meeting.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="decision" value="selected">
+      <button class="btn btn-primary btn-sm">
+        Select
+      </button>
+    </form>
+
+    <form method="post" action="{% url 'admin_panel:finalize_application' meeting.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="decision" value="rejected">
+      <button class="btn btn-danger btn-sm">
+        Reject
+      </button>
+    </form>
+
+  {% endif %}
+
+{% else %}
+
+  <button class="btn btn-outline-primary btn-sm" disabled>
+    Select
+  </button>
+
+  <button class="btn btn-outline-danger btn-sm" disabled>
+    Reject
+  </button>
+
+{% endif %}
+
+
+</div>
+
+{% endblock %}

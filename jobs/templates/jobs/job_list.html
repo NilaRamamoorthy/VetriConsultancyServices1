@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Jobs</h4>
+</div>
+
+<!-- ----------------------
+     Search + Filters
+---------------------- -->
+<form method="get" class="card shadow-sm p-3 mb-3">
+  <div class="row g-2 align-items-end">
+
+    <div class="col-md-4">
+      <label class="form-label mb-1">Search</label>
+      <input class="form-control" type="text" name="q" value="{{ q }}" placeholder="Search title, skills, company...">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label mb-1">Location</label>
+      <select class="form-select" name="location">
+        <option value="">All</option>
+        {% for opt in location_options %}
+          <option value="{{ opt }}" {% if location == opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label mb-1">Job Type</label>
+      <select class="form-select" name="job_type">
+        <option value="">All</option>
+        {% for opt in job_type_options %}
+          <option value="{{ opt }}" {% if job_type == opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label mb-1">Industry</label>
+      <select class="form-select" name="industry">
+        <option value="">All</option>
+        {% for opt in industry_options %}
+          <option value="{{ opt }}" {% if industry == opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label mb-1">Experience</label>
+      <select class="form-select" name="experience">
+        <option value="">All</option>
+        {% for opt in experience_options %}
+          <option value="{{ opt }}" {% if experience == opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-12 d-flex gap-2 mt-2">
+      <button class="btn btn-success" type="submit">Apply Filters</button>
+      <a class="btn btn-outline-success" href="{% url 'jobs:job_list' %}">Reset</a>
+    </div>
+
+  </div>
+</form>
+
+<!-- ----------------------
+     Job Cards (your existing UI)
+---------------------- -->
+<div class="row g-3">
+  {% for job in jobs %}
+    <div class="col-md-6">
+      <div class="card shadow-sm p-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="mb-1">{{ job.title }}</h5>
+            <div class="text-muted">{{ job.company_name }}</div>
+            <div class="small text-muted mt-1">
+              {% if job.location %}📍 {{ job.location }}{% endif %}
+              {% if job.job_type %} • {{ job.job_type }}{% endif %}
+              {% if job.industry %} • {{ job.industry }}{% endif %}
+              {% if job.experience_level %} • {{ job.experience_level }}{% endif %}
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'jobs:toggle_save_job' job.id %}">
+            {% csrf_token %}
+            <button class="btn btn-outline-success btn-sm" type="submit">
+              {% if job.id in saved_job_ids %}Saved{% else %}Save{% endif %}
+            </button>
+          </form>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <a class="btn btn-success btn-sm" href="{% url 'jobs:job_detail' job.id %}">View</a>
+          <a class="btn btn-outline-success btn-sm" href="{% url 'applications:apply_to_job' job.id %}">Apply</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">No jobs found.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

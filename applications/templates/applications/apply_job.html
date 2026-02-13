@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Apply to Job</h4>
+    <div class="text-muted small">{{ job.title }} • {{ job.company_name }}</div>
+  </div>
+
+  <a class="btn btn-outline-success btn-sm" href="{% url 'jobs:job_detail' job.id %}">Back</a>
+</div>
+
+<div class="row g-3">
+  <!-- Job summary -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm p-4">
+      <h5 class="mb-1">{{ job.title }}</h5>
+      <div class="text-muted">{{ job.company_name }}</div>
+      <div class="text-muted small mt-2">
+        {% if job.location %}📍 {{ job.location }}{% endif %}
+        {% if job.job_type %} • {{ job.job_type }}{% endif %}
+      </div>
+
+      <hr>
+
+      <div class="small text-muted">
+        {% if limit == 0 %}
+          Applications used this month: <b>{{ used }}</b> (Unlimited plan)
+        {% else %}
+          Applications used this month: <b>{{ used }}</b> / <b>{{ limit }}</b>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply form -->
+  <div class="col-lg-7">
+    <div class="card shadow-sm p-4">
+      <h5 class="mb-3">Your Application</h5>
+
+      {% if profile_resume %}
+        <div class="alert alert-success shadow-sm small">
+          ✅ Resume found in your profile. You can submit using that, or upload a different one for this job.
+        </div>
+      {% else %}
+        <div class="alert alert-warning shadow-sm small">
+          ⚠️ No resume found in your profile. Please upload your resume to apply.
+        </div>
+      {% endif %}
+
+      {% if form.errors %}
+        <div class="alert alert-danger shadow-sm">
+          Please fix the errors below.
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- ----------------------
+             Resume
+        ---------------------- -->
+        <div class="mb-3">
+          <label class="form-label">Resume (PDF/DOC/DOCX, 5MB)</label>
+          {{ form.resume_file }}
+          {% if form.resume_file.errors %}
+            <div class="text-danger small">{{ form.resume_file.errors|striptags }}</div>
+          {% endif %}
+          <div class="text-muted small mt-1">
+            If you don't upload a file here, we will use your profile resume (if available).
+          </div>
+        </div>
+
+        <!-- ----------------------
+             Cover Note
+        ---------------------- -->
+        <div class="mb-3">
+          <label class="form-label">Cover Note (Optional)</label>
+          {{ form.cover_note }}
+          {% if form.cover_note.errors %}
+            <div class="text-danger small">{{ form.cover_note.errors|striptags }}</div>
+          {% endif %}
+        </div>
+
+        <button class="btn btn-success" type="submit">Submit Application</button>
+        <a class="btn btn-outline-secondary" href="{% url 'jobs:job_detail' job.id %}">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

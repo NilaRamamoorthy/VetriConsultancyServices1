@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-3">Saved Jobs</h4>
+
+<div class="card shadow-sm p-3">
+  {% if saved_jobs %}
+    <div class="list-group list-group-flush">
+      {% for item in saved_jobs %}
+        <div class="list-group-item">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="mb-1">{{ item.job.title }}</h6>
+              <div class="text-muted small">
+                {{ item.job.company_name }}
+                {% if item.job.location %} • {{ item.job.location }}{% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-outline-success"
+                 href="{% url 'jobs:job_detail' item.job.id %}">
+                View
+              </a>
+
+              <form method="post"
+                    action="{% url 'jobs:toggle_save_job' item.job.id %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger" type="submit">
+                  Remove
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">
+      You haven’t saved any jobs yet.
+    </p>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Vetri Consultancy{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <div class="auth-topbar">
+    <div class="brand">Vetri Consultancy</div>
+    <div>
+      <a href="{% url 'login' %}">Login</a>
+      <a href="{% url 'signup' %}">Sign Up</a>
+    </div>
+  </div>
+
+  {% block content %}{% endblock %}
+
+</body>
+</html>

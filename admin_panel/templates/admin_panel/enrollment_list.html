@@ -1,0 +1,48 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block content %}
+<h1>Course Enrollments</h1>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Candidate</th>
+            <th>Course</th>
+            <th>Enrolled At</th>
+            <th>Progress %</th>
+            <th>Completed</th>
+            <th>Payment Status</th>
+            <th>Certificate</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in enrollments %}
+        <tr>
+            <td>{{ e.candidate.display_name }}</td>
+            <td>{{ e.course.title }}</td>
+            <td>{{ e.enrolled_at|date:"d M Y H:i" }}</td>
+            <td>{{ e.progress_percent }}%</td>
+            <td>{{ e.is_completed|yesno:"Yes,No" }}</td>
+            <td>{{ e.payment_status }}</td>
+            <td>
+                {% if e.certificate %}
+                <a href="{{ e.certificate.certificate_file.url }}" target="_blank">View</a>
+                {% else %}
+                -
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'admin_panel:enrollment_edit' e.pk %}" class="btn btn-sm btn-warning">Update</a>
+                {% if e.is_completed and not e.certificate %}
+                <a href="{% url 'admin_panel:certificate_upload' e.pk %}" class="btn btn-sm btn-success">Upload Cert</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8">No enrollments yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Choose a Plan</h4>
+    <div class="text-muted small">Upgrade anytime. Your limits update instantly.</div>
+  </div>
+  <a class="btn btn-outline-success" href="{% url 'subscriptions:manage' %}">Manage</a>
+</div>
+
+<div class="row g-3">
+  {% for p in plans %}
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0 p-4 h-100">
+      <h5 class="mb-1">{{ p.get_name_display }}</h5>
+      <div class="text-muted small mb-3">
+        {% if p.name == "free" %}
+          ₹0
+        {% elif p.name == "pro" %}
+          ₹{{ p.price_monthly }}/month or ₹{{ p.price_yearly }}/year
+        {% else %}
+          ₹{{ p.price_yearly }}/year
+        {% endif %}
+      </div>
+
+      <ul class="small text-muted">
+        <li>Applications: {% if p.max_applications == 0 %}Unlimited{% else %}{{ p.max_applications }}/month{% endif %}</li>
+        <li>Consultant sessions: {{ p.consultant_sessions_per_month }}/month</li>
+        <li>Mock interviews: {{ p.max_mock_interviews }}/month</li>
+      </ul>
+
+      {% if current_plan == p.name %}
+        <button class="btn btn-success w-100 mt-auto" disabled>Current Plan</button>
+      {% else %}
+        <a class="btn btn-outline-success w-100 mt-auto" href="{% url 'subscriptions:checkout' p.name %}">
+          {% if p.name == "free" %}Downgrade{% else %}Select{% endif %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

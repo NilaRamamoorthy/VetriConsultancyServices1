@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Submit Meeting Report</h4>
+    <div class="text-muted small">After interview, submit your notes for admin review</div>
+  </div>
+</div>
+
+<div class="card shadow-sm p-4">
+  <div class="mb-3">
+    <div><b>Candidate:</b> {{ meeting.application.candidate.display_name|default:meeting.application.candidate.username }}</div>
+    <div><b>Job:</b> {{ meeting.application.job.title }} ({{ meeting.application.job.company_name }})</div>
+    <div class="text-muted small"><b>Scheduled:</b> {{ meeting.scheduled_at|date:"d M Y, h:i A" }}</div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label">Recommendation</label>
+      <select name="consultant_recommendation" class="form-select">
+        <option value="hold">Hold</option>
+        <option value="select">Select</option>
+        <option value="reject">Reject</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Report</label>
+      <textarea class="form-control" name="consultant_report" rows="6" placeholder="Write detailed feedback..." required></textarea>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-success" type="submit">Submit Report</button>
+      <a class="btn btn-outline-secondary" href="{% url 'meetings:consultant_meetings' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

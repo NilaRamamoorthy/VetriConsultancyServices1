@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h4>Jobs You Posted</h4>
+<ul class="list-group">
+
+    {% for job in posted_jobs %}
+    <li class="list-group-item">
+        {{ job.title }} - {{ job.company_name }}
+    </li>
+    {% empty %}
+    <li class="list-group-item">No jobs posted yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

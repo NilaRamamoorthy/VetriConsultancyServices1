@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-3">Enroll Options</h4>
+
+<div class="card shadow-sm p-4">
+  <h5 class="mb-1">{{ course.title }}</h5>
+  <div class="text-muted small mb-3">Price: ₹{{ course.price }}</div>
+
+  {% if free_quota_available %}
+    <a class="btn btn-success"
+       href="{% url 'courses:enroll_free_quota' course.id %}">
+      Use Free Quota (1-time)
+    </a>
+    <span class="text-muted small ms-2">or</span>
+  {% else %}
+    <div class="alert alert-warning shadow-sm">
+      Your free quota is already used. You can enroll by paying.
+    </div>
+  {% endif %}
+
+  <a class="btn btn-outline-success ms-2"
+     href="{% url 'courses:course_checkout' course.id %}">
+    Enroll & Pay
+  </a>
+
+  <a class="btn btn-outline-secondary ms-2"
+     href="{% url 'courses:course_list' %}">
+    Back
+  </a>
+</div>
+
+{% endblock %}

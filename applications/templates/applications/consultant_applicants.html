@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Applicants</h4>
+    <div class="text-muted small">Manage candidates who applied to your jobs</div>
+  </div>
+
+  <!-- Filter -->
+  <form method="get" class="d-flex gap-2">
+    <select class="form-select" name="job">
+      <option value="">All Jobs</option>
+      {% for job in my_jobs %}
+        <option value="{{ job.id }}"
+          {% if selected_job|stringformat:"s" == job.id|stringformat:"s" %}selected{% endif %}>
+          {{ job.title }} - {{ job.company_name }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-success" type="submit">Filter</button>
+    <a class="btn btn-outline-success" href="{% url 'applications:consultant_applicants' %}">Reset</a>
+  </form>
+</div>
+
+<!-- Summary -->
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3">
+      <div class="text-muted small">Applied</div>
+      <div class="fs-4 fw-bold">{{ stats.applied|default:0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3">
+      <div class="text-muted small">Shortlisted</div>
+      <div class="fs-4 fw-bold">{{ stats.shortlisted|default:0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3">
+      <div class="text-muted small">Meeting Scheduled</div>
+      <div class="fs-4 fw-bold">{{ stats.meeting_scheduled|default:0 }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3">
+      <div class="text-muted small">Rejected</div>
+      <div class="fs-4 fw-bold">{{ stats.rejected|default:0 }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Candidate</th>
+          <th>Job</th>
+          <th>Applied At</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for app in apps %}
+        <tr>
+          <td>
+            <div class="fw-semibold">
+              {{ app.candidate.display_name|default:app.candidate.username }}
+            </div>
+          </td>
+
+          <td>
+            <div class="fw-semibold">{{ app.job.title }}</div>
+            <div class="text-muted small">{{ app.job.company_name }}</div>
+          </td>
+
+          <td class="text-muted">{{ app.applied_at|date:"d M Y, h:i A" }}</td>
+
+          <!-- Status -->
+          <td>
+            {% if app.status == "selected" %}
+              <span class="badge bg-primary">Selected</span>
+
+            {% elif app.status == "rejected" %}
+              <span class="badge bg-danger">Rejected</span>
+
+            {% elif app.status == "meeting_scheduled" %}
+              <span class="badge bg-warning text-dark">Meeting Scheduled</span>
+
+            {% elif app.meeting %}
+              {% if app.meeting.status == "scheduled" %}
+                <span class="badge bg-warning text-dark">Meeting Scheduled</span>
+              {% elif app.meeting.status == "completed" %}
+                <span class="badge bg-info text-dark">Meeting Completed</span>
+              {% elif app.meeting.status == "cancelled" %}
+                <span class="badge bg-secondary">Meeting Cancelled</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ app.meeting.status|title }}</span>
+              {% endif %}
+
+            {% elif app.status == "shortlisted" %}
+              <span class="badge bg-success">Shortlisted</span>
+
+            {% else %}
+              <span class="badge bg-secondary">Applied</span>
+            {% endif %}
+          </td>
+
+          <!-- Actions -->
+          <td class="text-end">
+            <div class="d-flex justify-content-end gap-2">
+
+              {% if app.resume_file %}
+                <a class="btn btn-outline-secondary btn-sm"
+                   href="{{ app.resume_file.url }}"
+                   target="_blank">
+                  Resume
+                </a>
+              {% endif %}
+
+              {# Disable actions if finalized or meeting scheduled #}
+              {% if app.status == "selected" or app.status == "rejected" or app.status == "meeting_scheduled" %}
+                <button class="btn btn-outline-success btn-sm" disabled>Shortlist</button>
+                <button class="btn btn-outline-danger btn-sm" disabled>Reject</button>
+
+              {% elif app.meeting and app.meeting.status == "scheduled" %}
+                <button class="btn btn-outline-success btn-sm" disabled>Shortlist</button>
+                <button class="btn btn-outline-danger btn-sm" disabled>Reject</button>
+
+              {% else %}
+
+                <!-- Shortlist -->
+                <form method="post"
+                      action="{% url 'applications:update_application_status' app.id %}{% if selected_job %}?job={{ selected_job }}{% endif %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="status" value="shortlisted">
+                  <button class="btn btn-outline-success btn-sm" type="submit"
+                          {% if app.status == "shortlisted" %}disabled{% endif %}>
+                    Shortlist
+                  </button>
+                </form>
+
+                <!-- Reject -->
+                <form method="post"
+                      action="{% url 'applications:update_application_status' app.id %}{% if selected_job %}?job={{ selected_job }}{% endif %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="status" value="rejected">
+                  <button class="btn btn-outline-danger btn-sm" type="submit"
+                          {% if app.status == "rejected" %}disabled{% endif %}>
+                    Reject
+                  </button>
+                </form>
+
+              {% endif %}
+
+            </div>
+          </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-muted p-4">No applicants found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

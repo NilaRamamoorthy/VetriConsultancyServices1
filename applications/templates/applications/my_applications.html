@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">My Applications</h4>
+
+    <div class="badge bg-success">
+       {% if limit == 0 %}
+  <div class="badge bg-purple">Unlimited Applications</div>
+{% else %}
+  <div class="badge bg-success">Used {{ used }} / {{ limit }}</div>
+{% endif %}
+
+    </div>
+
+
+    <div class="card shadow-sm p-3">
+        {% if apps %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Job</th>
+                        <th>Company</th>
+                        <th>Status</th>
+                        <th>Applied</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in apps %}
+                    <tr>
+                        <td class="fw-semibold">{{ a.job.title }}</td>
+                        <td>{{ a.job.company_name }}</td>
+                        <td><span class="badge bg-secondary">{{ a.status|title }}</span></td>
+                        <td>{{ a.applied_at|date:"d M Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">You haven’t applied to any jobs yet.</p>
+        {% endif %}
+    </div>
+
+    {% endblock %}

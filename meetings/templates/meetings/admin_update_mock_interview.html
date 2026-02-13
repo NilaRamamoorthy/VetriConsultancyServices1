@@ -1,0 +1,68 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+
+<div class="card shadow-sm p-4" style="max-width:920px;">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h4 class="mb-1">Manage Mock Interview</h4>
+      <div class="text-muted small">
+        Candidate: <b>{{ interview.candidate.display_name|default:interview.candidate.username }}</b> •
+        Type: <b>{{ interview.get_interview_type_display }}</b> •
+        Target: <b>{{ interview.target_role }}</b>
+      </div>
+    </div>
+
+    <span class="badge
+      {% if interview.status == 'requested' %}bg-secondary
+      {% elif interview.status == 'scheduled' %}bg-warning text-dark
+      {% elif interview.status == 'completed' %}bg-success
+      {% elif interview.status == 'cancelled' %}bg-danger
+      {% endif %}">
+      {{ interview.status|title }}
+    </span>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        {{ form.status }}
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Scheduled At</label>
+        {{ form.scheduled_at }}
+        <div class="form-text">Use format supported by your widget/field.</div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Duration (mins)</label>
+        {{ form.duration_minutes }}
+      </div>
+
+      <div class="col-md-12">
+        <label class="form-label">Meeting Link</label>
+        {{ form.meeting_link }}
+      </div>
+
+      <div class="col-md-12">
+        <label class="form-label">Notes (optional)</label>
+        {{ form.notes }}
+      </div>
+
+      <div class="col-md-12">
+        <label class="form-label">Feedback Report (PDF/DOC)</label>
+        {{ form.feedback_report }}
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button class="btn btn-success" type="submit">Save</button>
+      <a class="btn btn-outline-secondary" href="{% url 'meetings:admin_mock_interviews' %}">Back</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

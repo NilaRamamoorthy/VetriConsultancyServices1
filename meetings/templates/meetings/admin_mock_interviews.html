@@ -1,0 +1,57 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Mock Interviews</h4>
+    <div class="text-muted small">Admin schedules and uploads feedback</div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Candidate</th>
+          <th>Type</th>
+          <th>Target Role</th>
+          <th>Status</th>
+          <th>Scheduled</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in interviews %}
+          <tr>
+            <td>{{ m.candidate.display_name|default:m.candidate.username }}</td>
+            <td>{{ m.get_interview_type_display }}</td>
+            <td>{{ m.target_role }}</td>
+            <td>
+              <span class="badge
+                {% if m.status == 'requested' %}bg-secondary
+                {% elif m.status == 'scheduled' %}bg-warning text-dark
+                {% elif m.status == 'completed' %}bg-success
+                {% elif m.status == 'cancelled' %}bg-danger
+                {% endif %}">
+                {{ m.status|title }}
+              </span>
+            </td>
+            <td class="text-muted">
+              {% if m.scheduled_at %}{{ m.scheduled_at|date:"d M Y, h:i A" }}{% else %}-{% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-success btn-sm" href="{% url 'meetings:admin_update_mock_interview' m.id %}">
+                Manage
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted p-4">No mock interview requests.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

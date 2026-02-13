@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-3">Checkout</h4>
+
+<div class="card shadow-sm border-0 p-4">
+  <h5 class="mb-1">{{ plan.get_name_display }}</h5>
+
+  {% if plan.name == "free" %}
+    <div class="text-muted small mb-3">₹0</div>
+
+    <p class="text-muted small">Downgrading will switch you to Free immediately.</p>
+
+    <a class="btn btn-success" href="{% url 'subscriptions:activate_plan' plan.name %}">
+      Confirm Downgrade
+    </a>
+
+  {% elif plan.name == "pro" %}
+    <div class="text-muted small mb-3">
+      Choose a billing option:
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="border rounded p-3 shadow-sm h-100">
+          <div class="fw-bold mb-1">Monthly</div>
+          <div class="text-muted small mb-2">₹{{ plan.price_monthly }}/month</div>
+          <a class="btn btn-success w-100"
+             href="{% url 'subscriptions:activate_plan' plan.name %}?cycle=monthly">
+            Pay & Activate Monthly
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="border rounded p-3 shadow-sm h-100">
+          <div class="fw-bold mb-1">Yearly</div>
+          <div class="text-muted small mb-2">₹{{ plan.price_yearly }}/year</div>
+          <a class="btn btn-outline-success w-100"
+             href="{% url 'subscriptions:activate_plan' plan.name %}?cycle=yearly">
+            Pay & Activate Yearly
+          </a>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    <div class="text-muted small mb-3">₹{{ plan.price_yearly }}/year</div>
+
+    <p class="text-muted small">Pro Plus is yearly only.</p>
+
+    <a class="btn btn-success"
+       href="{% url 'subscriptions:activate_plan' plan.name %}?cycle=yearly">
+      Pay & Activate
+    </a>
+  {% endif %}
+
+  <a class="btn btn-outline-secondary ms-2 mt-3" href="{% url 'subscriptions:plans' %}">
+    Back
+  </a>
+</div>
+
+{% endblock %}

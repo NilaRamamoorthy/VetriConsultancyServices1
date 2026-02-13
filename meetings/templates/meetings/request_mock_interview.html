@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card shadow-sm p-4" style="max-width:720px;">
+  <h4 class="mb-1">Request Mock Interview</h4>
+  <div class="text-muted small mb-3">Pro Plus only • Quota: 4/month</div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Interview Type</label>
+        {{ form.interview_type }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Target Role</label>
+        {{ form.target_role }}
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button class="btn btn-success" type="submit">Submit Request</button>
+      <a class="btn btn-outline-secondary" href="{% url 'meetings:my_mock_interviews' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

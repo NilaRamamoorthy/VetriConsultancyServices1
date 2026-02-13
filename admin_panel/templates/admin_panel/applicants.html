@@ -1,0 +1,52 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+
+<h4 class="mb-4">Shortlisted Applicants</h4>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Candidate</th>
+          <th>Job</th>
+          <th>Consultant</th>
+          <th>Schedule Meeting</th>
+        </tr>
+      </thead>
+      <tbody>
+
+      {% for app in apps %}
+        <tr>
+          <td>{{ app.candidate.display_name|default:app.candidate.username }}</td>
+          <td>{{ app.job.title }}</td>
+          <td>{{ app.job.posted_by.display_name|default:app.job.posted_by.username }}</td>
+
+          <td>
+            <form method="post" action="{% url 'admin_panel:schedule_meeting' app.id %}">
+              {% csrf_token %}
+              
+              <div class="d-flex gap-2 flex-wrap">
+                <input type="datetime-local" name="scheduled_at" class="form-control form-control-sm" required>
+                <input type="number" name="duration" value="30" class="form-control form-control-sm" style="width:100px;">
+                <input type="url" name="meeting_link" placeholder="Meeting Link" class="form-control form-control-sm" required>
+                <button class="btn btn-success btn-sm">Schedule</button>
+              </div>
+            </form>
+          </td>
+        </tr>
+
+      {% empty %}
+        <tr>
+          <td colspan="4" class="text-center text-muted p-4">
+            No shortlisted applicants waiting for scheduling.
+          </td>
+        </tr>
+      {% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

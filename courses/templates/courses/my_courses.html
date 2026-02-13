@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">My Courses</h4>
+  <a class="btn btn-outline-success" href="{% url 'courses:course_list' %}">Browse Courses</a>
+</div>
+
+{% for e in enrollments %}
+  <div class="card shadow-sm p-4 mb-3">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h5 class="mb-1">{{ e.course.title }}</h5>
+
+        {% if e.enrollment_type == "free_quota" %}
+          <span class="badge bg-success">Free Quota</span>
+        {% else %}
+          <span class="badge bg-dark">Paid</span>
+          <span class="text-muted small ms-2">₹{{ e.paid_amount }}</span>
+        {% endif %}
+
+        <div class="text-muted small mt-2">
+          Enrolled: {{ e.enrolled_at|date:"d M Y" }}
+        </div>
+      </div>
+
+      {% if e.is_completed %}
+        <span class="badge bg-primary">Completed</span>
+      {% else %}
+        <span class="badge bg-secondary">In Progress</span>
+      {% endif %}
+    </div>
+
+    <div class="progress mt-3">
+      <div class="progress-bar bg-success" style="width: {{ e.progress_percent }}%;">
+        {{ e.progress_percent }}%
+      </div>
+    </div>
+
+    {% if e.certificate and e.certificate.certificate_file %}
+      <div class="mt-3">
+        <a class="btn btn-success btn-sm" href="{{ e.certificate.certificate_file.url }}" target="_blank">
+          Download Certificate
+        </a>
+      </div>
+    {% else %}
+      <div class="mt-3 text-muted small">
+        Certificate not uploaded yet.
+      </div>
+    {% endif %}
+  </div>
+{% empty %}
+  <p class="text-muted">You are not enrolled in any courses.</p>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow-sm p-4">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h3 class="mb-1">{{ job.title }}</h3>
+      <div class="text-muted fs-5">{{ job.company_name }}</div>
+      <div class="text-muted mt-1">
+        {% if job.location %}📍 {{ job.location }}{% endif %}
+        {% if job.job_type %} • {{ job.job_type }}{% endif %}
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'jobs:toggle_save_job' job.id %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-success" type="submit">
+        {% if is_saved %}Saved{% else %}Save{% endif %}
+      </button>
+    </form>
+  </div>
+
+  <hr>
+
+  <h5>Description</h5>
+  <p class="mb-3">{{ job.description }}</p>
+
+  <h5>Required Skills</h5>
+  <p class="mb-4">{{ job.required_skills|default:"Not specified" }}</p>
+
+  <div class="d-flex gap-2">
+    <a class="btn btn-success" href="{% url 'applications:apply_to_job' job.id %}">Apply</a>
+    <a class="btn btn-outline-success" href="{% url 'jobs:job_list' %}">Back to Jobs</a>
+  </div>
+</div>
+{% endblock %}

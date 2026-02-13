@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Recommended Jobs</h4>
+    <div class="text-muted small">
+      Skills: {% if skills_list %}{{ skills_list|join:", " }}{% else %}No skills added{% endif %}
+      {% if preferred_location %} • Preferred Location: {{ preferred_location }}{% endif %}
+    </div>
+  </div>
+
+  <a class="btn btn-outline-success" href="{% url 'my_profile' %}?edit=1">Edit Profile</a>
+</div>
+
+<div class="row g-3">
+  {% for item in results %}
+    <div class="col-md-6">
+      <div class="card shadow-sm p-3">
+
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="mb-1">{{ item.job.title }}</h5>
+            <div class="text-muted">{{ item.job.company_name }}</div>
+
+            <div class="small text-muted mt-1">
+              {% if item.job.location %}📍 {{ item.job.location }}{% endif %}
+              {% if item.job.job_type %} • {{ item.job.job_type }}{% endif %}
+            </div>
+          </div>
+
+          <!-- Match badge -->
+          <span class="badge bg-success">
+            {{ item.match_percent }}% Match
+          </span>
+        </div>
+
+        <div class="mt-3 d-flex flex-wrap gap-2">
+          <!-- Skill match count badge -->
+          <span class="badge bg-secondary">
+            Skills: {{ item.skill_match_count }}/{{ item.skills_total }}
+          </span>
+
+          <!-- Location match badge -->
+          {% if item.location_match %}
+            <span class="badge bg-success">Location Match</span>
+          {% else %}
+            <span class="badge bg-light text-dark border">Location Not Matched</span>
+          {% endif %}
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <a class="btn btn-success btn-sm" href="{% url 'jobs:job_detail' item.job.id %}">View</a>
+          <a class="btn btn-outline-success btn-sm" href="{% url 'applications:apply_to_job' item.job.id %}">Apply</a>
+        </div>
+
+      </div>
+    </div>
+
+  {% empty %}
+    <div class="col-12">
+      <div class="card shadow-sm p-4">
+        <p class="text-muted mb-0">
+          No recommended jobs yet. Add skills and preferred location in your profile.
+        </p>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

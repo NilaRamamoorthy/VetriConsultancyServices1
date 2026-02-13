@@ -1,0 +1,122 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+
+<h4 class="mb-4">Meetings Management</h4>
+
+<div class="card shadow-sm">
+
+  <div class="table-responsive">
+
+    <table class="table table-hover align-middle">
+
+      <thead class="table-light">
+        <tr>
+
+          <th>Candidate</th>
+          <th>Job</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Recommendation</th>
+          <th></th>
+
+        </tr>
+      </thead>
+
+      <tbody>
+
+      {% for meeting in meetings %}
+
+        <tr>
+
+          <td>
+            {{ meeting.application.candidate.display_name }}
+          </td>
+
+          <td>
+            {{ meeting.application.job.title }}
+          </td>
+
+          <td>
+            {{ meeting.scheduled_at|date:"d M Y, h:i A" }}
+          </td>
+
+
+          <!-- Status -->
+
+         <td>
+
+  {% if meeting.application.status == "selected" %}
+    <span class="badge bg-success">Selected</span>
+
+  {% elif meeting.application.status == "rejected" %}
+    <span class="badge bg-danger">Rejected</span>
+
+  {% elif meeting.status == "scheduled" %}
+    <span class="badge bg-warning text-dark">Scheduled</span>
+
+  {% elif meeting.status == "completed" %}
+    <span class="badge bg-info text-dark">Completed</span>
+
+  {% elif meeting.status == "cancelled" %}
+    <span class="badge bg-secondary">Cancelled</span>
+
+  {% else %}
+    <span class="badge bg-secondary">{{ meeting.status|title }}</span>
+
+  {% endif %}
+
+</td>
+
+
+          <!-- Recommendation -->
+
+          <td>
+
+            {% if meeting.consultant_recommendation == "select" %}
+              <span class="badge bg-success">Recommended</span>
+
+            {% elif meeting.consultant_recommendation == "reject" %}
+              <span class="badge bg-danger">Not Recommended</span>
+
+            {% else %}
+              <span class="badge bg-secondary">Pending</span>
+
+            {% endif %}
+
+          </td>
+
+
+          <!-- View button -->
+
+          <td class="text-end">
+
+            <a
+              href="{% url 'admin_panel:meeting_detail' meeting.id %}"
+              class="btn btn-outline-success btn-sm"
+            >
+              View Details
+            </a>
+
+          </td>
+
+        </tr>
+
+      {% empty %}
+
+        <tr>
+          <td colspan="6" class="text-center text-muted p-4">
+            No meetings found.
+          </td>
+        </tr>
+
+      {% endfor %}
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,176 @@
+/* ----------------------
+Palette variables
+---------------------- */
+:root{
+  --nyanza:#D8F3DC;
+  --turq:#95D5B2;
+  --ocean:#74C69D;
+  --mint:#52B788;
+  --emerald:#40916C;
+  --bottle:#2D6A4F;
+  --msu:#1B4332;
+  --phthalo:#123024;
+  --jungle:#081C15;
+}
+
+body{
+  background: var(--nyanza);
+  color: var(--jungle);
+  font-family: system-ui, Arial, sans-serif;
+}
+
+.auth-card{
+  max-width: 420px;
+  margin: 40px auto;
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  border: 1px solid var(--turq);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.auth-card h2{
+  margin-bottom: 14px;
+  color: var(--phthalo);
+}
+
+.auth-card label{
+  display:block;
+  margin-top: 10px;
+  margin-bottom: 6px;
+  color: var(--msu);
+  font-weight: 600;
+}
+
+.auth-card input, .auth-card select{
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--turq);
+  outline: none;
+}
+
+.btn-primary{
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--mint);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary:hover{
+  background: var(--emerald);
+}
+
+.form-error{
+  background: #ffe8e8;
+  border: 1px solid #ffb3b3;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.auth-link{
+  margin-top: 12px;
+  text-align: center;
+}
+
+.vc-navbar{
+  background: var(--bottle);
+}
+
+.vc-sidebar{
+  background: var(--emerald);
+  min-height: calc(100vh - 56px);
+}
+
+/* ----------------------
+Main content background
+---------------------- */
+.vc-main{
+  background: var(--nyanza);
+  min-height: calc(100vh - 56px);
+}
+
+/* ----------------------
+Avatars
+---------------------- */
+.vc-avatar-sm{
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border: 2px solid var(--turq);
+}
+
+.vc-avatar-lg{
+  width: 74px;
+  height: 74px;
+  object-fit: cover;
+  border: 3px solid var(--nyanza);
+}
+
+/* ----------------------
+Sidebar buttons styling
+---------------------- */
+.vc-navbtn{
+  text-align: left;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 6px 14px rgba(0,0,0,.12);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.vc-navbtn:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 10px 18px rgba(0,0,0,.16);
+}
+
+/* ----------------------
+Circular progress indicator
+---------------------- */
+.progress-circle{
+  --size: 150px;
+  --thickness: 14px;
+
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  margin: 0 auto;
+
+  background:
+    conic-gradient(
+      var(--emerald) calc(var(--value) * 1%),
+      #e6e6e6 0
+    );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+
+  box-shadow:
+    0 10px 20px rgba(0,0,0,.15),
+    inset 0 0 0 1px rgba(0,0,0,.05);
+}
+
+.progress-circle::before{
+  content: "";
+  position: absolute;
+  width: calc(100% - var(--thickness) * 2);
+  height: calc(100% - var(--thickness) * 2);
+  background: #fff;
+  border-radius: 50%;
+}
+
+.progress-circle span{
+  position: relative;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--phthalo);
+}
+
+.bg-purple { background:#6f42c1; color:#fff; }

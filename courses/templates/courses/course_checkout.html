@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-3">Course Checkout</h4>
+
+<div class="card shadow-sm p-4">
+  <h5 class="mb-1">{{ course.title }}</h5>
+  <div class="text-muted small mb-3">Amount: ₹{{ course.price }}</div>
+
+  <p class="text-muted small">
+    This is a demo payment page. Click below to confirm payment and enroll.
+  </p>
+
+  <a class="btn btn-success"
+     href="{% url 'courses:activate_paid_enrollment' course.id %}">
+    Pay & Enroll
+  </a>
+
+  <a class="btn btn-outline-secondary mt-4"
+     href="{% url 'courses:course_list' %}">
+    Back
+  </a>
+</div>
+
+{% endblock %}

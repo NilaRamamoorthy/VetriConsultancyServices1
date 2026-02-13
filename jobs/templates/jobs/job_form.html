@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card shadow-sm p-4">
+  <h4 class="mb-3">{{ page_title }}</h4>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Job Title</label>
+        {{ form.title }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Company Name</label>
+        {{ form.company_name }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Location</label>
+        {{ form.location }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Job Type</label>
+        {{ form.job_type }}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-semibold">Required Skills</label>
+        {{ form.required_skills }}
+        <div class="form-text">Use comma-separated skills (e.g. Python, Django, SQL)</div>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-semibold">Description</label>
+        {{ form.description }}
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button class="btn btn-success" type="submit">Save</button>
+      <a class="btn btn-outline-secondary" href="{% url 'jobs:consultant_jobs' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  // ----------------------
+  // Apply Bootstrap classes to Django fields
+  // ----------------------
+  document.querySelectorAll("input, textarea, select").forEach(el => {
+    el.classList.add("form-control");
+  });
+</script>
+
+{% endblock %}

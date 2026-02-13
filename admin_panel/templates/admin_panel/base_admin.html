@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Admin Dashboard{% endblock %}</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Your styles -->
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+
+<body style="background:#D8F3DC;">
+
+  <!-- ======================
+     Admin Navbar
+====================== -->
+  <nav class="navbar navbar-expand-lg shadow-sm" style="background:#2D6A4F;">
+    <div class="container-fluid">
+      <a class="navbar-brand text-white fw-bold" href="{% url 'admin_panel:home' %}">
+        Vetri Admin
+      </a>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="text-white">Hi, {{ request.user.username }}</span>
+        <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="d-flex" style="min-height: calc(100vh - 56px);">
+
+    <!-- ======================
+       Admin Sidebar
+  ====================== -->
+    <aside class="shadow-sm p-3 text-white" style="width:250px; background:#40916C;">
+      <div class="mb-3 text-center">
+        <img src="{% static 'images/default_profile.jpg' %}"
+          style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid #D8F3DC;">
+        <div class="fw-bold mt-2">{{ request.user.username }}</div>
+        <div class="small opacity-75">Admin</div>
+      </div>
+
+      <div class="d-flex flex-column gap-2">
+
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded" href="{% url 'admin_panel:home' %}">
+          Dashboard
+        </a>
+
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded" href="{% url 'admin_panel:jobs' %}">
+          Manage Jobs
+        </a>
+
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded" href="{% url 'admin_panel:applicants' %}">
+          Applicants
+        </a>
+
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded"
+          href="{% url 'admin_panel:meetings_dashboard' %}">
+          Meetings
+        </a>
+
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded"
+          href="{% url 'meetings:admin_mock_interviews' %}">
+          Mock Interviews
+        </a>
+
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded" href="{% url 'admin_panel:courses' %}">
+          VTS Courses
+        </a>
+
+
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded"
+          href="{% url 'admin_panel:enrollments' %}">Enrollments</a>
+
+        <hr class="border-light">
+
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded" href="{% url 'dashboard_redirect' %}">
+          Back to App
+        </a>
+
+      </div>
+    </aside>
+
+    <!-- ======================
+       Main Content
+  ====================== -->
+    <main class="p-4" style="flex:1;">
+      {% block content %}{% endblock %}
+    </main>
+
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

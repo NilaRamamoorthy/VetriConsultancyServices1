@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">VTS Courses</h4>
+    <div class="text-muted small">
+      {% if plan_name == "pro_plus" %}
+        You can use 1 lifetime free course quota, or pay for additional courses.
+      {% else %}
+        Pro users can enroll by paying per course.
+      {% endif %}
+    </div>
+  </div>
+  <a class="btn btn-outline-success" href="{% url 'courses:my_courses' %}">My Courses</a>
+</div>
+
+{% if plan_name == "pro_plus" %}
+  {% if free_quota_available %}
+    <div class="alert alert-success shadow-sm">
+      ✅ Your Pro Plus free course quota is available.
+    </div>
+  {% else %}
+    <div class="alert alert-warning shadow-sm">
+      ⚠️ Your Pro Plus free course quota has already been used. You can still enroll by paying.
+    </div>
+  {% endif %}
+{% endif %}
+
+<div class="row g-3">
+  {% for c in courses %}
+  <div class="col-md-6">
+    <div class="card shadow-sm p-4">
+      <div class="d-flex justify-content-between">
+        <h5 class="mb-1">{{ c.title }}</h5>
+        <span class="badge bg-dark">₹{{ c.price }}</span>
+      </div>
+      <p class="text-muted small mb-2">{{ c.description }}</p>
+      <div class="small text-muted mb-3">Duration: {{ c.duration_weeks }} weeks</div>
+
+      <a class="btn btn-success btn-sm" href="{% url 'courses:start_enroll' c.id %}">
+        Enroll
+      </a>
+    </div>
+  </div>
+  {% empty %}
+    <p class="text-muted">No courses available.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

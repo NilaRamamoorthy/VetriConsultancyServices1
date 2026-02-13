@@ -1,0 +1,49 @@
+{% extends "auth_base.html" %}
+{% block title %}Login | Vetri Consultancy{% endblock %}
+
+{% block content %}
+<div class="auth-hero">
+  <div class="auth-card">
+
+    <div class="auth-left">
+      <div class="big-text">JOBS</div>
+    </div>
+
+    <div class="auth-right">
+      <h1 class="auth-title">Welcome Back 👋</h1>
+      <p class="auth-subtitle">Today is a new day. It's your day. You shape it.</p>
+
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="form-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+          <label>Email</label>
+          {{ form.email }}
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          {{ form.password }}
+        </div>
+
+        <button class="auth-btn" type="submit">Sign In</button>
+
+        <div class="auth-footer">
+          Don’t have an account? <a href="{% url 'signup' %}">Sign up</a><br>
+          <small>© 2026 ALL RIGHTS RESERVED</small>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Make Django inputs use our CSS class
+  document.querySelectorAll("input").forEach(i => i.classList.add("form-control"));
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block content %}
+<h1>VTS Courses</h1>
+<a href="{% url 'admin_panel:course_add' %}" class="btn btn-primary mb-2">Add New Course</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Duration (weeks)</th>
+            <th>Price (INR)</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for course in courses %}
+        <tr>
+            <td>{{ course.title }}</td>
+            <td>{{ course.duration_weeks }}</td>
+            <td>{{ course.price }}</td>
+            <td>{{ course.is_active|yesno:"Active,Inactive" }}</td>
+            <td>
+                <a href="{% url 'admin_panel:course_edit' course.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'admin_panel:course_delete' course.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No courses found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

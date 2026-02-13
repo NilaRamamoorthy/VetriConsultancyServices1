@@ -1,0 +1,11 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block content %}
+<h1>Upload Certificate - {{ enrollment.candidate.username }} / {{ enrollment.course.title }}</h1>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success">Upload</button>
+    <a href="{% url 'admin_panel:enrollments' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

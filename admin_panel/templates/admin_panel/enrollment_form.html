@@ -1,0 +1,11 @@
+{% extends "admin_panel/base_admin.html" %}
+
+{% block content %}
+<h1>Update Enrollment - {{ enrollment.candidate.username }} / {{ enrollment.course.title }}</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success">Save</button>
+    <a href="{% url 'admin_panel:enrollments' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
