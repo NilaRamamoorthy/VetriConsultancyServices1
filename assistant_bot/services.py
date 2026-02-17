@@ -36,14 +36,20 @@ def generate_bot_response(user, message):
     if "recommend" in msg or "job" in msg:
         job = get_best_job(user)
         if job:
-            return f"I found a job matching your skills:\n\n{job.title} at {job.company_name}\nView: /jobs/{job.id}/"
+            # Generate clickable link to job detail
+            job_url = f"/jobs/{job.id}/"  # matches your URL pattern
+            return (
+                f'I found a job matching your skills:<br>'
+                f'<strong>{job.title} at {job.company_name}</strong><br>'
+                f'<a href="{job_url}" target="_blank">View Job</a>'
+            )
         return "Please add skills in your profile so I can recommend jobs."
 
     if "course" in msg or "training" in msg:
         return "Pro users can enroll in VTS courses. Pro Plus users get 1 free course."
 
     if "limit" in msg or "apply" in msg:
-        return "Free: 20/month\nPro: 100/month\nPro Plus: Unlimited"
+        return "Free: 20/month<br>Pro: 100/month<br>Pro Plus: Unlimited"
 
     if "hello" in msg or "hi" in msg:
         return "Hello! I am your VTS assistant. I can recommend jobs and guide you."

@@ -25,10 +25,87 @@
       </a>
 
       <div class="d-flex align-items-center gap-3">
-        <span class="text-white">Hi, {{ request.user.username }}</span>
-        <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">Logout</a>
+       
+
+          <!-- Notification Bell -->
+          <!-- Notification Bell -->
+<div class="dropdown">
+
+  <button class="btn btn-outline-light position-relative"
+          data-bs-toggle="dropdown"
+          aria-expanded="false">
+
+    🔔
+
+    {% if notif_unread_count > 0 %}
+    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+      {{ notif_unread_count }}
+    </span>
+    {% endif %}
+
+  </button>
+
+  <ul class="dropdown-menu dropdown-menu-end shadow"
+      style="width:320px; max-height:400px; overflow-y:auto;">
+
+    <li class="dropdown-header fw-bold">
+      Notifications
+    </li>
+
+    {% for notif in notif_latest %}
+
+    <li>
+      <a class="dropdown-item small {% if not notif.is_read %}fw-bold{% endif %}"
+         href="{% url 'notifications:open' notif.id %}">
+
+        <div>{{ notif.title }}</div>
+
+        <div class="text-muted small">
+          {{ notif.message|truncatechars:60 }}
+        </div>
+
+        <div class="text-muted small">
+          {{ notif.created_at|timesince }} ago
+        </div>
+
+      </a>
+    </li>
+
+    {% empty %}
+
+    <li>
+      <span class="dropdown-item text-muted small">
+        No notifications
+      </span>
+    </li>
+
+    {% endfor %}
+
+    <li><hr class="dropdown-divider"></li>
+
+    <li>
+      <a class="dropdown-item text-center"
+         href="{% url 'notifications:list' %}">
+        View all
+      </a>
+    </li>
+
+  </ul>
+
+</div>
+
+
+          <!-- Username -->
+          <span class="text-white">Hi, {{ request.user.username }}</span>
+
+          <!-- Logout -->
+          <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">
+            Logout
+          </a>
+
+        </div>
+
       </div>
-    </div>
   </nav>
 
   <div class="d-flex" style="min-height: calc(100vh - 56px);">
@@ -50,7 +127,7 @@
           Dashboard
         </a>
 
-        <a class="text-white text-decoration-none sidebar-link p-2 rounded" href="{% url 'admin_panel:jobs' %}">
+        <a class="text-white text-decoration-none sidebar-link p-2 rounded" href="{% url 'admin_panel:admin_job_list' %}">
           Manage Jobs
         </a>
 
@@ -76,6 +153,8 @@
         <a class="text-white text-decoration-none sidebar-link p-2 rounded"
           href="{% url 'admin_panel:enrollments' %}">Enrollments</a>
 
+           <a class="text-white text-decoration-none sidebar-link p-2 rounded"
+          href="{% url 'consultant_sessions:admin_list' %}">Consultant Sessions</a>
         <hr class="border-light">
 
         <a class="text-white text-decoration-none sidebar-link p-2 rounded" href="{% url 'dashboard_redirect' %}">

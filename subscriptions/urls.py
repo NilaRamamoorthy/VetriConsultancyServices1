@@ -8,5 +8,7 @@ urlpatterns = [
     path("manage/", manage_subscription, name="manage"),
     path("checkout/<str:plan_name>/", checkout, name="checkout"),
     path("activate/<str:plan_name>/", activate_plan, name="activate_plan"),
+    # path("create-order/<str:plan_name>/", create_order, name="create_order"),
+    # path("verify-payment/", verify_payment, name="verify_payment"),
 
 ]

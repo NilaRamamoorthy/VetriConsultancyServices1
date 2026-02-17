@@ -1,0 +1,45 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+
+<h4 class="mb-3">Update Session</h4>
+
+<div class="card shadow-sm p-4">
+  <div class="mb-2"><b>Candidate:</b> {{ session.candidate.display_name|default:session.candidate.username }}</div>
+  <div class="mb-3 text-muted small"><b>Topic:</b> {{ session.topic }}</div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Consultant</label>
+        {{ form.consultant }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Status</label>
+        {{ form.status }}
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Scheduled At</label>
+        {{ form.scheduled_at }}
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Duration (mins)</label>
+        {{ form.duration_minutes }}
+      </div>
+
+      <div class="col-md-12">
+        <label class="form-label">Meeting Link</label>
+        {{ form.meeting_link }}
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <button class="btn btn-success">Save</button>
+      <a class="btn btn-outline-secondary" href="{% url 'consultant_sessions:admin_list' %}">Back</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Consultant Session Requests</h4>
+    <div class="text-muted small">Assign consultant and schedule calls</div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Candidate</th>
+          <th>Topic</th>
+          <th>Status</th>
+          <th>SLA</th>
+          <th>Created</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in sessions %}
+        <tr>
+          <td>{{ s.candidate.display_name|default:s.candidate.username }}</td>
+          <td>{{ s.topic }}</td>
+          <td><span class="badge bg-secondary">{{ s.status|title }}</span></td>
+          <td>{{ s.get_sla_type_display }}</td>
+          <td class="text-muted">{{ s.created_at|date:"d M Y, h:i A" }}</td>
+          <td class="text-end">
+            <a class="btn btn-success btn-sm" href="{% url 'consultant_sessions:admin_update_session' s.id %}">Open</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted p-4">No requests.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

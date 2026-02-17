@@ -1,5 +1,5 @@
+# notifications/context_processors.py
 from .models import Notification
-
 
 def notifications_dropdown(request):
     if not request.user.is_authenticated:

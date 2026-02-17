@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h4 class="mb-3">Complete Session: {{ session.topic }}</h4>
+
+<div class="card shadow-sm p-4 mb-4">
+  <div class="mb-2"><b>Candidate:</b> {{ session.candidate.display_name|default:session.candidate.username }}</div>
+  <div class="mb-2"><b>Date:</b> {{ session.scheduled_at|date:"d M Y, h:i A" }}</div>
+  <div class="mb-2"><b>Duration:</b> {{ session.duration_minutes }} mins</div>
+  <div class="mb-2"><b>Status:</b> {{ session.status|title }}</div>
+  {% if session.meeting_link %}
+    <div class="mb-2">
+      <b>Meeting Link:</b>
+      <a href="{{ session.meeting_link }}" target="_blank" rel="noopener noreferrer">{{ session.meeting_link }}</a>
+    </div>
+  {% endif %}
+</div>
+
+<form method="post" class="card shadow-sm p-4">
+  {% csrf_token %}
+  <div class="mb-3">
+    {{ form.report.label_tag }}
+    {{ form.report }}
+    {% if form.report.errors %}
+      <div class="text-danger small">{{ form.report.errors }}</div>
+    {% endif %}
+  </div>
+
+  <button type="submit" class="btn btn-success">Mark as Completed & Submit Report</button>
+  <a href="{% url 'consultant_sessions:consultant_sessions' %}" class="btn btn-secondary mt-2">Cancel</a>
+</form>
+
+{% endblock %}

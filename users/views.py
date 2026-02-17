@@ -99,17 +99,109 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, get_object_or_404
 from .models import CandidateProfile
 
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+
+from subscriptions.models import UserSubscription
+from applications.models import JobApplication
+from meetings.models import MockInterview
+from consultant_sessions.models import ConsultantSession
+from assistant_bot.models import ChatMessage
+
+from assistant_bot.utils import chatbot_quota
+# users/views.py
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+
+from subscriptions.models import UserSubscription
+from applications.models import JobApplication
+from meetings.models import MockInterview
+from consultant_sessions.models import ConsultantSession
+from resume_optimizer.models import ResumeOptimization
+from assistant_bot.utils import chatbot_quota
+
+
 @login_required
 def candidate_dashboard(request):
-    profile = get_object_or_404(CandidateProfile, user=request.user)
+    user = request.user
+
+    # Month start
+    month_start = timezone.now().replace(
+        day=1, hour=0, minute=0, second=0, microsecond=0
+    )
+
+    # Subscription & plan
+    subscription = (
+        UserSubscription.objects
+        .filter(user=user)
+        .select_related("plan")
+        .first()
+    )
+    plan = subscription.plan if subscription and subscription.plan else None
+
+    # Limits (0 = unlimited, None = not included)
+    app_limit = plan.max_applications if plan else None
+    mock_limit = plan.max_mock_interviews if plan else None
+    consultant_limit = plan.consultant_sessions_per_month if plan else None
+    resume_limit = plan.max_resume_optimizations if plan else None
+
+    # Used counts (MONTHLY)
+    apps_used = JobApplication.objects.filter(candidate=user, applied_at__gte=month_start).count()
+    mock_used = MockInterview.objects.filter(candidate=user, created_at__gte=month_start).count()
+    consultant_used = ConsultantSession.objects.filter(candidate=user, created_at__gte=month_start).count()
+    resume_used = ResumeOptimization.objects.filter(user=user, created_at__gte=month_start).count()
+
+    # Chatbot quota
+    chatbot_info = chatbot_quota(user)
+    chatbot_limit = chatbot_info["limit"]
+    chatbot_used = chatbot_info["used"]
+
+    # Helper: quota display
+    def quota(limit, used, unlimited_zero=False):
+        """
+        Returns dict: {limit, used, remaining, percent, remaining_display}
+        """
+        if limit is None:
+            # Feature not included in plan
+            return {
+                "limit": "Not Included",
+                "used": used,
+                "remaining": 0,
+                "percent": 0,
+                "remaining_display": 0
+            }
+
+        if unlimited_zero and limit == 0:
+            # Unlimited feature
+            return {
+                "limit": "Unlimited",
+                "used": used,
+                "remaining": None,  # numeric not needed
+                "percent": 0,
+                "remaining_display": "Unlimited"
+            }
+
+        remaining = max(limit - used, 0)
+        percent = int((used / limit) * 100) if limit > 0 else 0
+        return {
+            "limit": limit,
+            "used": used,
+            "remaining": remaining,
+            "percent": percent,
+            "remaining_display": remaining
+        }
 
     context = {
-        "profile": profile,
-        "profile_completeness": profile.profile_completeness(),
-        "skills_count": len(profile.skills or []),
+        "applications_quota": quota(app_limit, apps_used, unlimited_zero=True),
+        "chatbot_quota": quota(chatbot_limit, chatbot_used, unlimited_zero=True),
+        "mock_quota": quota(mock_limit, mock_used),
+        "consultant_quota": quota(consultant_limit, consultant_used),
+        "resume_quota": quota(resume_limit, resume_used),
     }
-    return render(request, "users/candidate_dashboard.html", context)
 
+    return render(request, "users/candidate_dashboard.html", context)
 
 # ----------------------
 # Consultant Dashboard View
@@ -143,7 +235,6 @@ from django.shortcuts import render, redirect, get_object_or_404
 import json
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-
 @login_required
 def my_profile(request):
     user_form = UserBasicForm(instance=request.user)
@@ -153,9 +244,6 @@ def my_profile(request):
         profile_form = CandidateProfileForm(instance=profile)
 
         if request.method == "POST":
-            # ----------------------
-            # IMPORTANT: request.FILES must be included
-            # ----------------------
             user_form = UserBasicForm(request.POST, request.FILES, instance=request.user)
             profile_form = CandidateProfileForm(request.POST, request.FILES, instance=profile)
 
@@ -168,7 +256,7 @@ def my_profile(request):
             except json.JSONDecodeError:
                 skills_list = []
 
-            # Preferred locations JSON (if you added it)
+            # Preferred locations JSON
             pref_data = request.POST.get("preferred_locations_json", "[]")
             try:
                 pref_list = json.loads(pref_data)
@@ -178,15 +266,18 @@ def my_profile(request):
                 pref_list = []
 
             if user_form.is_valid() and profile_form.is_valid():
-                # ----------------------
-                # IMPORTANT: save user_form to store profile_image
-                # ----------------------
+                # Save user form (profile_image, etc.)
                 user_form.save()
 
-                profile = profile_form.save(commit=False)
-                profile.skills = skills_list
-                profile.preferred_locations = pref_list
-                profile.save()
+                profile_obj = profile_form.save(commit=False)
+                profile_obj.skills = skills_list
+                profile_obj.preferred_locations = pref_list
+
+                # ✅ Handle resume upload
+                if 'resume' in request.FILES:
+                    profile_obj.resume = request.FILES['resume']
+
+                profile_obj.save()
 
                 return redirect("my_profile")
 
@@ -197,12 +288,10 @@ def my_profile(request):
             "preferred_locations": getattr(profile, "preferred_locations", []),
             "completeness": profile.profile_completeness(),
             "editing": request.GET.get("edit") == "1",
+            "profile": profile,
         })
 
-    
-    # ----------------------
-    # Consultant Section
-    # ----------------------
+    # ---------------------- Consultant section ----------------------
     profile = get_object_or_404(ConsultantProfile, user=request.user)
     profile_form = ConsultantProfileForm(instance=profile)
 
@@ -220,5 +309,3 @@ def my_profile(request):
         "profile_form": profile_form,
         "role": "consultant",
     })
-
-

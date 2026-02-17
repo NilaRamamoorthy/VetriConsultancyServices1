@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'meetings',
     'admin_panel',
     "assistant_bot",
+    'consultant_sessions',
+    'resume_optimizer',
 ]
 
 # ------------------------------
@@ -130,3 +132,7 @@ AUTH_USER_MODEL = 'users.CustomUser'
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard_redirect"
 LOGOUT_REDIRECT_URL = "login"
+
+
+RAZORPAY_KEY_ID = "rzp_test_xxxxx"
+RAZORPAY_KEY_SECRET = "xxxxxxxx"

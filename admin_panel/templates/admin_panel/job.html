@@ -1,0 +1,37 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Manage Jobs{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>All Jobs</h3>
+    <a href="{% url 'admin_panel:admin_job_create' %}" class="btn btn-success">Add New Job</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Company</th>
+            <th>Location</th>
+            <th>Posted By</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for job in jobs %}
+        <tr>
+            <td>{{ job.title }}</td>
+            <td>{{ job.company_name }}</td>
+            <td>{{ job.location }}</td>
+            <td>{{ job.posted_by.display_name }}</td>
+            <td>
+                <a href="{% url 'admin_panel:admin_job_edit' job.id %}" class="btn btn-sm btn-primary">Edit</a>
+                <a href="{% url 'admin_panel:admin_job_delete' job.id %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">No jobs posted yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

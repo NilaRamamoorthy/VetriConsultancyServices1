@@ -384,3 +384,48 @@ def finalize_application(request, meeting_id):
     return redirect("admin_panel:meetings_dashboard")
 
 
+# admin_views.py
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import user_passes_test
+from jobs.models import Job
+from jobs.forms import JobForm
+
+# Only allow admin users
+def is_admin(user):
+    return user.is_superuser or user.role == 'admin'
+
+@user_passes_test(is_admin)
+def admin_job_list(request):
+    jobs = Job.objects.all().order_by('-created_at')
+    return render(request, 'admin_panel/job.html', {'jobs': jobs})
+
+@user_passes_test(is_admin)
+def admin_job_create(request):
+    if request.method == 'POST':
+        form = JobForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('admin_job_list')
+    else:
+        form = JobForm()
+    return render(request, 'admin_panel/job_form.html', {'form': form, 'action': 'Create'})
+
+@user_passes_test(is_admin)
+def admin_job_edit(request, pk):
+    job = get_object_or_404(Job, pk=pk)
+    if request.method == 'POST':
+        form = JobForm(request.POST, instance=job)
+        if form.is_valid():
+            form.save()
+            return redirect('admin_job_list')
+    else:
+        form = JobForm(instance=job)
+    return render(request, 'admin_panel/job_form.html', {'form': form, 'action': 'Edit'})
+
+@user_passes_test(is_admin)
+def admin_job_delete(request, pk):
+    job = get_object_or_404(Job, pk=pk)
+    if request.method == 'POST':
+        job.delete()
+        return redirect('admin_job_list')
+    return render(request, 'admin_panel/job_confirm_delete.html', {'job': job})

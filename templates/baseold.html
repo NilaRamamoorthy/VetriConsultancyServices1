@@ -1,0 +1,523 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Job Portal{% endblock %}</title>
+
+    <!-- ----------------------
+       Bootstrap (CDN)
+  ---------------------- -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    
+<style>
+/* Chat Button */
+#bot-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #198754;
+    color: white;
+    padding: 15px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.4rem;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+}
+#bot-button:hover { transform: scale(1.1); }
+
+/* Chat Box */
+#bot-box {
+    display: none;
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 350px;
+    max-width: 90vw;
+    height: 450px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    z-index: 1040;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+/* Show class for toggle */
+#bot-box.show {
+    display: flex;
+    opacity: 1;
+}
+
+/* Header */
+#bot-header {
+    background: #198754;
+    color: white;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    text-align: center;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+/* Messages */
+#bot-messages {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 12px;
+    background-color: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Input Area */
+#bot-input-area {
+    border-top: 1px solid #dee2e6;
+    display: flex;
+    padding: 8px;
+}
+
+/* Message bubbles */
+.bot-message {
+    background: #fff;
+    color: #111;
+    padding: 10px 12px;
+    border-radius: 14px;
+    margin-bottom: 8px;
+    max-width: 85%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    align-self: flex-start;
+}
+
+.user-message {
+    background: #198754;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 14px;
+    margin-bottom: 8px;
+    max-width: 85%;
+    align-self: flex-end;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.bot-message a {
+    color: #198754;
+    text-decoration: underline;
+}
+
+#bot-box {
+    display: none;
+    pointer-events: none;   /* prevent blocking clicks */
+}
+
+#bot-box.show {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;   /* allow interaction only when visible */
+}
+
+
+</style>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="bg-light">
+
+    {% if user.is_authenticated %}
+    <!-- ----------------------
+       Navbar
+  ---------------------- -->
+    <nav class="navbar navbar-dark px-3 vc-navbar shadow-sm">
+        <a class="navbar-brand fw-bold fs-5 text-white text-decoration-none" href="{% url 'dashboard_redirect' %}">
+            Vetri Consultancy
+        </a>
+
+        <div class="d-flex align-items-center gap-3">
+            <img src="{% if user.profile_image %}{{ user.profile_image.url }}{% else %}{% static 'images/default_profile.jpg' %}{% endif %}"
+                alt="Profile" class="rounded-circle vc-avatar-sm" />
+            <span class="text-white fw-semibold">Hi, {{ user.display_name }}</span>
+            <span class="badge 
+{% if user.subscription_name == 'Free' %}
+    bg-success
+{% elif user.subscription_name == 'Pro' %}
+    bg-primary
+{% else %}
+    bg-dark
+{% endif %}
+">
+                {{ user.subscription_name }}
+            </span>
+
+            <a class="text-white text-decoration-none" href="{% url 'dashboard_redirect' %}">Dashboard</a>
+            <a class="text-white text-decoration-none" href="{% url 'my_profile' %}">Profile</a>
+
+            <div class="dropdown">
+  <a class="text-white text-decoration-none position-relative"
+     href="#"
+     role="button"
+     data-bs-toggle="dropdown"
+     aria-expanded="false"
+     title="Notifications"
+     style="font-size:18px;">
+    🔔
+    {% if notif_unread_count %}
+      <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            style="font-size:10px;">
+        {{ notif_unread_count }}
+      </span>
+    {% endif %}
+  </a>
+
+  <ul class="dropdown-menu dropdown-menu-end shadow"
+      style="min-width: 320px; max-width: 360px;">
+    <li class="px-3 py-2 d-flex justify-content-between align-items-center">
+      <span class="fw-bold">Notifications</span>
+      <a class="small text-success text-decoration-none"
+         href="{% url 'notifications:mark_all_read' %}?next={{ request.path|urlencode }}">
+        Mark all read
+      </a>
+    </li>
+    <li><hr class="dropdown-divider"></li>
+
+    {% for n in notif_latest %}
+      <li>
+        <a class="dropdown-item {% if not n.is_read %}fw-bold{% endif %}"
+           href="{% url 'notifications:open' n.id %}">
+          <div class="small">{{ n.title }}</div>
+          {% if n.message %}
+            <div class="text-muted small">{{ n.message|truncatechars:55 }}</div>
+          {% endif %}
+          <div class="text-muted" style="font-size:11px;">{{ n.created_at|date:"d M, h:i A" }}</div>
+        </a>
+      </li>
+    {% empty %}
+      <li class="px-3 py-3 text-muted small">No notifications yet.</li>
+    {% endfor %}
+
+    <li><hr class="dropdown-divider"></li>
+    <li>
+      <a class="dropdown-item text-center text-success"
+         href="{% url 'notifications:list' %}">
+        View all
+      </a>
+    </li>
+  </ul>
+</div>
+
+            <a class="text-white text-decoration-none" href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container-fluid">
+        <div class="row">
+
+            {% if user.is_authenticated %}
+            <!-- ----------------------
+           Sidebar
+      ---------------------- -->
+            <aside class="col-12 col-md-3 col-lg-2 p-3 vc-sidebar shadow-sm">
+                <div class="text-center mb-3">
+                    <img src="{% if user.profile_image %}{{ user.profile_image.url }}{% else %}{% static 'images/default_profile.jpg' %}{% endif %}"
+                        alt="Profile" class="rounded-circle vc-avatar-lg mb-2" />
+                    <div class="fw-bold text-white">{{ user.display_name }}</div>
+                    <div class="text-white-50 small">{{ user.role|title }}</div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    {% if user.role == "candidate" %}
+                    <a class="btn btn-light vc-navbtn" href="{% url 'candidate_dashboard' %}">Dashboard</a>
+
+                    {# Enable when URLs exist #}
+                    <a class="btn btn-light vc-navbtn" href="{% url 'my_profile' %}">Profile</a>
+                    <a class="btn btn-light vc-navbtn" href="{% url 'jobs:job_list' %}">Jobs</a>
+                    <a class="btn btn-light vc-navbtn" href="{% url 'applications:my_applications' %}">Applications</a>
+                    <a class="btn btn-light vc-navbtn" href="{% url 'jobs:saved_jobs' %}">Saved Jobs</a>
+                    <a class="btn btn-light vc-navbtn" href="{% url 'jobs:recommended_jobs' %}">
+                        Recommended Jobs
+                    </a>
+                    <a class="btn btn-light vc-navbtn" href="{% url 'subscriptions:manage' %}">Subscription</a>
+
+                    <a href="{% url 'meetings:my_meetings' %}" class="btn btn-light vc-navbtn">Meetings</a>
+
+                    <a class="btn btn-light vc-navbtn" href="{% url 'courses:course_list' %}" >VTS Courses</a>
+                    <a class="btn btn-light vc-navbtn" href="{% url 'meetings:my_mock_interviews' %}">Mock Interviews</a>
+
+
+                    {% elif user.role == "consultant" %}
+                    <a class="btn btn-light vc-navbtn" href="{% url 'consultant_dashboard' %}">Dashboard</a>
+                    <a class="btn btn-light vc-navbtn" href="{% url 'jobs:consultant_jobs' %}">My Jobs</a>
+
+                    {# Enable when URLs exist #}
+                    {#<a class="btn btn-light vc-navbtn" href="{% url 'jobs:job_list' %}">My Jobs</a> #}
+                    <a class="btn btn-light vc-navbtn"
+                        href="{% url 'applications:consultant_applicants' %}">Applicants</a>
+                    <a href="{% url 'meetings:consultant_meetings' %}" class="btn btn-light vc-navbtn">Meetings</a>
+
+                    {% endif %}
+                </div>
+            </aside>
+            {% endif %}
+
+            <!-- ----------------------
+           Main Content
+      ---------------------- -->
+      
+            <main
+                class="{% if user.is_authenticated %}col-12 col-md-9 col-lg-10{% else %}col-12{% endif %} p-4 vc-main">
+               {% if messages %}
+  <div class="container mt-3" id="django-messages">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} message-item shadow-sm">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+        </div>
+    </div>
+
+
+<!-- Chatbot Button -->
+<div id="bot-button" class="d-flex justify-content-center align-items-center">
+    💬
+</div>
+
+<!-- Chatbot Box -->
+<div id="bot-box" class="d-flex flex-column shadow-sm">
+
+    <!-- Header -->
+    <div id="bot-header" class="d-flex align-items-center justify-content-center">
+        VTS Assistant
+    </div>
+
+    <!-- Messages -->
+    <div id="bot-messages" class="flex-grow-1 overflow-auto p-2"></div>
+
+    <!-- Input Area -->
+    <div id="bot-input-area" class="d-flex p-2 border-top">
+        <input id="bot-input" class="form-control me-2" placeholder="Ask something...">
+        <button class="btn btn-success" onclick="sendBotMessage()">Send</button>
+    </div>
+</div>
+
+<!-- JS -->
+<script>
+// ----------------------
+// CSRF helper
+// ----------------------
+function getCSRFToken() {
+    const cookies = document.cookie.split(";");
+    for (let c of cookies) {
+        const cookie = c.trim();
+        if (cookie.startsWith("csrftoken=")) return cookie.substring("csrftoken=".length);
+    }
+    return "";
+}
+
+// ----------------------
+// Append message
+// ----------------------
+function appendMessage(message, isBot) {
+    const div = document.getElementById("bot-messages");
+    const wrapper = document.createElement("div");
+    wrapper.style.margin = "6px 0";
+    wrapper.style.display = "flex";
+    wrapper.style.justifyContent = isBot ? "flex-start" : "flex-end";
+
+    const bubble = document.createElement("div");
+    bubble.style.padding = "10px 12px";
+    bubble.style.borderRadius = "14px";
+    bubble.style.maxWidth = "85%";
+    bubble.style.whiteSpace = "pre-wrap";
+    bubble.style.wordBreak = "break-word";
+
+    if (isBot) {
+        bubble.classList.add("bot-message");
+        bubble.innerHTML = message; // allow HTML for links
+    } else {
+        bubble.classList.add("user-message");
+        bubble.textContent = message;
+    }
+
+    wrapper.appendChild(bubble);
+    div.appendChild(wrapper);
+    div.scrollTop = div.scrollHeight;
+}
+
+// ----------------------
+// Enable/disable input
+// ----------------------
+function setSending(isSending) {
+    const input = document.getElementById("bot-input");
+    const button = document.querySelector("#bot-input-area button");
+    if (input) input.disabled = isSending;
+    if (button) button.disabled = isSending;
+    if (button) button.textContent = isSending ? "..." : "Send";
+}
+
+// ----------------------
+// Load messages + quota
+// ----------------------
+function loadMessages() {
+    fetch("/assistant/messages/")
+        .then(res => res.json())
+        .then(data => {
+            const div = document.getElementById("bot-messages");
+            div.innerHTML = "";
+
+            // Show messages
+            const messages = data.messages || [];
+
+            if (messages.length === 0) {
+                // Free user greeting
+                const upgradeMessage = "Hi! You are on a Free plan. You don't have access to the chatbot. " +
+                    "<a href='/subscriptions/plans/' target='_blank'>Upgrade here</a>";
+                appendMessage(upgradeMessage, true);
+            } else {
+                messages.forEach(m => appendMessage(m.message, m.is_bot));
+            }
+
+            // Always show quota at the bottom
+            if (data.quota) {
+                const { limit, used, remaining } = data.quota;
+                const quotaText = limit === null
+                    ? "Your plan has unlimited chatbot access."
+                    : `Remaining messages: ${remaining} / ${limit}`;
+                
+                // Remove existing quota if present
+                const existingQuota = document.getElementById("bot-quota");
+                if (existingQuota) existingQuota.remove();
+
+                // Create new quota element
+                const quotaEl = document.createElement("div");
+                quotaEl.id = "bot-quota";
+                quotaEl.style.fontSize = "0.85rem";
+                quotaEl.style.padding = "4px 8px";
+                quotaEl.style.textAlign = "center";
+                quotaEl.style.color = "#198754";
+                quotaEl.textContent = quotaText;
+                div.appendChild(quotaEl);
+            }
+
+            div.scrollTop = div.scrollHeight;
+        })
+        .catch(err => {
+            console.log("loadMessages error:", err);
+            const div = document.getElementById("bot-messages");
+            div.innerHTML = "";
+            appendMessage(
+                "Hi! You are on a Free plan. You don't have access to the chatbot. " +
+                "<a href='/subscriptions/plans/' target='_blank'>Upgrade here</a>", true
+            );
+        });
+}
+
+// ----------------------
+// Send message
+// ----------------------
+function sendBotMessage() {
+    const input = document.getElementById("bot-input");
+    const message = (input?.value || "").trim();
+    if (!message) return;
+
+    appendMessage(message, false);
+    input.value = "";
+    setSending(true);
+
+    fetch("/assistant/send/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "X-CSRFToken": getCSRFToken()
+        },
+        body: "message=" + encodeURIComponent(message)
+    })
+        .then(async res => {
+            if (!res.ok) {
+                const txt = await res.text();
+                throw new Error("HTTP " + res.status + " - " + txt);
+            }
+            return res.json();
+        })
+        .then(data => {
+            if (data && data.reply) appendMessage(data.reply, true);
+            setSending(false);
+            loadMessages(); // update quota after sending
+        })
+        .catch(err => {
+            console.log("sendBotMessage error:", err);
+            appendMessage("Something went wrong. Please try again.", true);
+            setSending(false);
+        });
+}
+
+// ----------------------
+// Toggle chatbot
+// ----------------------
+function toggleChatbot() {
+    const box = document.getElementById("bot-box");
+    if (!box) return;
+
+    box.classList.toggle("show"); // toggle display + opacity via CSS
+
+    if (box.classList.contains("show")) {
+        loadMessages(); // load messages + quota
+        setTimeout(() => {
+            const input = document.getElementById("bot-input");
+            if (input) input.focus();
+        }, 100);
+    }
+}
+
+// ----------------------
+// Event listeners
+// ----------------------
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("bot-button")?.addEventListener("click", toggleChatbot);
+    const input = document.getElementById("bot-input");
+    if (input) input.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            sendBotMessage();
+        }
+    });
+});
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const messages = document.querySelectorAll(".message-item");
+
+    setTimeout(function () {
+      messages.forEach(function (msg) {
+        msg.style.transition = "opacity 0.5s ease";
+        msg.style.opacity = "0";
+        setTimeout(() => msg.remove(), 500);
+      });
+    }, 1000); // 2 seconds
+  });
+</script>
+
+
+    <!-- Bootstrap JS (optional, but good to keep) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

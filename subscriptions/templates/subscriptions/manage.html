@@ -7,18 +7,16 @@
   {% if sub and sub.plan %}
     <div class="d-flex justify-content-between align-items-center">
       <div>
-        <div class="fw-bold">Current Plan: <span class="text-danger fw-bold fs-5">{{ sub.plan.get_name_display }}</span></div>
+        <div class="fw-bold">Current Plan: {{ sub.plan.get_name_display }}</div>
         <div class="text-muted small">
-  Billing: {{ sub.billing_cycle|title }}
-  {% if sub.end_date %} • Valid till: {{ sub.end_date }}{% else %} • No expiry{% endif %}
-</div>
-
+          Billing: {{ sub.billing_cycle|default:"yearly"|title }}
+          {% if sub.end_date %} • Valid till: {{ sub.end_date }}{% else %} • No expiry{% endif %}
+        </div>
       </div>
       <a class="btn btn-outline-success" href="{% url 'subscriptions:plans' %}">Change Plan</a>
     </div>
 
     <hr>
-
     <div class="row g-3">
       <div class="col-md-4">
         <div class="p-3 rounded shadow-sm bg-light">

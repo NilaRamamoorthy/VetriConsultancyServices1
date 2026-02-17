@@ -148,3 +148,4 @@ class MockInterview(models.Model):
     def month_start(dt=None):
         dt = dt or timezone.now()
         return dt.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+

@@ -1,29 +1,41 @@
-from django.utils import timezone
 from subscriptions.models import UserSubscription
-from .models import ChatMessage
+
 
 def chatbot_quota(user):
-    sub = UserSubscription.objects.filter(user=user).select_related("plan").first()
-    limit = sub.plan.max_chatbot_queries if sub and sub.plan else None
+    """
+    Returns:
+      limit: None => not included
+             0 => unlimited
+             >0 => limited
+      used: int
+      remaining: 0 / number / "Unlimited"
+      no_access: bool
+    """
 
-    now = timezone.now()
-    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    sub = (
+        UserSubscription.objects
+        .filter(user=user)
+        .select_related("plan")
+        .first()
+    )
 
-    used = ChatMessage.objects.filter(
-        user=user,
-        is_bot=False,
-        created_at__gte=month_start
-    ).count()
+    if not sub or not sub.plan:
+        return {"limit": None, "used": 0, "remaining": 0, "no_access": True}
 
+    # reset month usage using your existing function
+    sub.reset_monthly_usage()
+
+    limit = sub.plan.max_chatbot_queries  # None = not included, 0 = unlimited
+    used = sub.chatbot_queries_used or 0
+
+    # Not included
     if limit is None:
-        remaining = None
-    elif limit == 0:
-        remaining = 0
-    else:
-        remaining = max(0, limit - used)
+        return {"limit": None, "used": used, "remaining": 0, "no_access": True}
 
-    return {
-        "limit": limit,
-        "used": used,
-        "remaining": remaining,
-    }
+    # Unlimited
+    if limit == 0:
+        return {"limit": 0, "used": used, "remaining": "Unlimited", "no_access": False}
+
+    # Limited
+    remaining = max(limit - used, 0)
+    return {"limit": limit, "used": used, "remaining": remaining, "no_access": False}

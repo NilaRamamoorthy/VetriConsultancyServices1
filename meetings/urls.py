@@ -24,4 +24,8 @@ urlpatterns = [
     # Admin
     path("admin/mock/", views.admin_mock_interviews, name="admin_mock_interviews"),
     path("admin/mock/<int:pk>/", views.admin_update_mock_interview, name="admin_update_mock_interview"),
+    
+
+
+
 ]

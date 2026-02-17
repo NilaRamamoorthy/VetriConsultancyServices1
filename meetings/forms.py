@@ -21,16 +21,19 @@ from .models import MockInterview
 # ----------------------
 # Candidate request mock interview form
 # ----------------------
+# meetings/forms.py
+from django import forms
+from .models import MockInterview
+
 class MockInterviewRequestForm(forms.ModelForm):
     class Meta:
         model = MockInterview
         fields = ["interview_type", "target_role"]
 
-        widgets = {
-            "interview_type": forms.Select(attrs={"class": "form-select"}),
-            "target_role": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g., Python Developer"}),
-        }
-
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.widget.attrs.update({"class": "form-control"})
 
 # ----------------------
 # Admin update mock interview form
@@ -46,3 +49,4 @@ class MockInterviewAdminUpdateForm(forms.ModelForm):
             "status": forms.Select(attrs={"class": "form-select"}),
             "notes": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
         }
+

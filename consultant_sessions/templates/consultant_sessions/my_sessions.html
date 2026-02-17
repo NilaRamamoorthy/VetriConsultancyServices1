@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Consultant Sessions</h4>
+    <div class="text-muted small">
+      {% if limit == 0 %}Not available on Free plan{% else %}Quota this month{% endif %}
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 align-items-center">
+    {% if limit > 0 %}
+      <span class="badge bg-success">Remaining: {{ remaining }}</span>
+      <a class="btn btn-success btn-sm" href="{% url 'consultant_sessions:request_session' %}">
+        Request Session
+      </a>
+    {% else %}
+      <a class="btn btn-success btn-sm" href="{% url 'subscriptions:plans' %}">
+        Upgrade Plan
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for s in sessions %}
+    <div class="col-md-6">
+      <div class="card shadow-sm p-4 h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="fw-bold">{{ s.topic }}</div>
+            <div class="text-muted small">SLA: {{ s.get_sla_type_display }}</div>
+          </div>
+          <div>
+            {% if s.status == "requested" %}
+              <span class="badge bg-secondary">Requested</span>
+            {% elif s.status == "scheduled" %}
+              <span class="badge bg-warning text-dark">Scheduled</span>
+            {% elif s.status == "completed" %}
+              <span class="badge bg-success">Completed</span>
+            {% elif s.status == "cancelled" %}
+              <span class="badge bg-danger">Cancelled</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="small">
+          {% if s.consultant %}
+            <div><b>Consultant:</b> {{ s.consultant.display_name|default:s.consultant.username }}</div>
+          {% else %}
+            <div class="text-muted">Consultant not assigned yet.</div>
+          {% endif %}
+
+          {% if s.scheduled_at %}
+            <div class="mt-1"><b>Date:</b> {{ s.scheduled_at|date:"d M Y, h:i A" }}</div>
+            <div class="mt-1"><b>Duration:</b> {{ s.duration_minutes }} mins</div>
+          {% endif %}
+        </div>
+
+        {% if s.meeting_link and s.status == "scheduled" %}
+          <div class="mt-3">
+            <a class="btn btn-success btn-sm" href="{{ s.meeting_link }}" target="_blank" rel="noopener noreferrer">
+              Join Meeting
+            </a>
+          </div>
+        {% endif %}
+
+        {% if s.notes %}
+          <div class="mt-3">
+            <div class="text-muted small">Notes</div>
+            <div class="small">{{ s.notes }}</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="card shadow-sm p-4 text-center text-muted">
+        No sessions yet.
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

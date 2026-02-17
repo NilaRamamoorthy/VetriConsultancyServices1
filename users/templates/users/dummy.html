@@ -1,0 +1,757 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+/* ----------------------
+   Chatbot style
+---------------------- */
+#chat-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    font-family: Arial, sans-serif;
+}
+
+/* Floating Button */
+#chat-button {
+   background-color: #5B3FF2;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    color: white;
+    font-size: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Chat Box */
+#chat-box {
+    width: 320px;
+    height: 400px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Chat Header */
+#chat-header {
+    background-color: #5B3FF2;
+    color: white;
+    font-weight: bold;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Messages */
+#chat-messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    background: #f4f4f8;
+}
+
+/* Input container */
+#chat-input-container {
+    display: flex;
+    border-top: 1px solid #ddd;
+    padding: 5px;
+}
+
+/* Input box */
+#chat-input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+/* Send button */
+#chat-input-container button {
+    background-color: #5B3FF2;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    margin-left: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Messages style */
+.bot-message, .user-message {
+    margin: 6px 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    max-width: 80%;
+}
+
+.bot-message {
+    background: #e1e1f6;
+    text-align: left;
+}
+
+.user-message {
+    background: #5B3FF2;
+    color: white;
+    text-align: right;
+    margin-left: auto;
+}
+
+</style>
+<div class="row g-4">
+
+  <!-- ----------------------
+       Profile Completeness Card
+  ---------------------- -->
+  <div class="col-md-6">
+    <div class="card shadow-sm p-4 text-center">
+      <h5 class="mb-3">Profile Completeness</h5>
+
+      <div class="progress-circle" style="--value: {{ profile_completeness }};">
+        <span>{{ profile_completeness }}%</span>
+      </div>
+
+      <p class="text-muted mt-3 mb-0">
+        Add details & skills to improve matching.
+      </p>
+
+      <a href="{% url 'my_profile' %}" class="btn btn-success mt-3">
+        Update Profile
+      </a>
+    </div>
+  </div>
+    <!-- ----------------------
+       Quota Card
+  ---------------------- -->
+  <div class="col-md-6 mt-4">
+  <div class="card shadow-sm p-4">
+
+    <h5 class="mb-4">My Quota Usage</h5>
+
+    <div class="row g-4">
+
+      <!-- Applications -->
+      <div class="col-md-3">
+        <div class="quota-item">
+          <div class="d-flex justify-content-between">
+            <span>Job Applications</span>
+            <!-- <span>
+              {{ applications_quota.used }}/{{ applications_quota.limit }}
+            </span> -->
+          </div>
+
+          <div class="progress mt-2">
+            <div class="progress-bar bg-success"
+                 style="width: {{ applications_quota.percent }}%">
+            </div>
+          </div>
+
+          <small class="text-muted">
+            Remaining: {{ applications_quota.remaining }}/{{ applications_quota.limit }}
+          </small>
+        </div>
+      </div>
+
+
+      <!-- Chatbot -->
+      <div class="col-md-3">
+        <div class="quota-item">
+          <div class="d-flex justify-content-between">
+            <span>AI Chatbot Queries</span>
+            <!-- <span>
+              {{ chatbot_quota.used }}/{{ chatbot_quota.limit }}
+            </span> -->
+          </div>
+
+          <div class="progress mt-2">
+            <div class="progress-bar bg-primary"
+                 style="width: {{ chatbot_quota.percent }}%">
+            </div>
+          </div>
+
+          <small class="text-muted">
+            Remaining: {{ chatbot_quota.remaining }}/{{ chatbot_quota.limit }}
+          </small>
+        </div>
+      </div>
+
+
+      <!-- Mock Interviews -->
+      <div class="col-md-3">
+        <div class="quota-item">
+          <div class="quota-item">
+    <span>Mock Interviews</span>
+
+    {% if mock_limit == 0 %}
+        <span class="text-danger">Not included</span>
+    {% else %}
+        <!-- <span>{{ mock_used }} / {{ mock_limit }}</span> -->
+    {% endif %}
+</div>
+
+
+          <div class="progress mt-2">
+            <div class="progress-bar bg-warning"
+                 style="width: {{ mock_quota.percent }}%">
+            </div>
+          </div>
+
+          <small class="text-muted">
+            Remaining: {{ mock_quota.remaining }}/ {{ mock_limit }}
+          </small>
+        </div>
+      </div>
+
+
+      <!-- Consultant Sessions -->
+      <div class="col-md-3">
+        <div class="quota-item">
+          <div class="d-flex justify-content-between">
+            <span>Consultant Sessions</span>
+            <!-- <span>
+              {{ consultant_quota.used }}/{{ consultant_quota.limit }}
+            </span> -->
+          </div>
+
+          <div class="progress mt-2">
+            <div class="progress-bar bg-info"
+                 style="width: {{ consultant_quota.percent }}%">
+            </div>
+          </div>
+
+          <small class="text-muted">
+            Remaining: {{ consultant_quota.remaining }}/{{ consultant_quota.limit }}
+          </small>
+        </div>
+      </div>
+
+
+      <!-- Resume Optimizations -->
+      <div class="col-md-6">
+        <div class="quota-item">
+          <div class="d-flex justify-content-between">
+            <span>Resume Optimizations</span>
+            <!-- <span>
+              {{ resume_quota.used }}
+            </span> -->
+          </div>
+
+          <div class="progress mt-2">
+            <div class="progress-bar bg-secondary"
+                 style="width: {{ resume_quota.percent }}%">
+            </div>
+          </div>
+
+          <small class="text-muted">
+            Remaining: {{ resume_quota.remaining }}/{{ resume_quota.limit }}
+          </small>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+
+  <!-- ----------------------
+       Recommended Jobs Card (link only)
+  ---------------------- -->
+  <div class="col-md-6">
+    <div class="card shadow-sm p-4">
+      <h5 class="mb-2">Recommended Jobs</h5>
+      <p class="text-muted mb-3">
+        Based on your skills ({{ skills_count }} added)
+      </p>
+
+      <a href="{% url 'jobs:recommended_jobs' %}" class="btn btn-success">
+
+        View Recommended Jobs
+      </a>
+    </div>
+  </div>
+
+</div>
+<!-- Floating Chat Button -->
+
+
+{% endblock %}
+
+
+
+
+<!--  -->
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<h4 class="mb-3">My Profile</h4>
+
+{% if not editing %}
+<div class="card shadow-sm p-4">
+    <!-- Profile Info (View Mode) -->
+    <div class="row g-4 align-items-center">
+        <div class="col-md-8">
+            <p><strong>Name:</strong> {{ request.user.display_name }}</p>
+            <p><strong>Phone:</strong> {{ profile_form.instance.phone|default:"-" }}</p>
+            <p><strong>Location:</strong> {{ profile_form.instance.location|default:"-" }}</p>
+            <p><strong>Experience:</strong> {{ profile_form.instance.experience|default:"-" }}</p>
+
+            <p class="mb-2"><strong>Preferred Locations:</strong></p>
+            <div class="d-flex flex-wrap gap-2">
+                {% for loc in preferred_locations %}
+                <span class="badge bg-success">{{ loc }}</span>
+                {% empty %}
+                <span class="text-muted">No preferred locations added</span>
+                {% endfor %}
+            </div>
+
+            <p class="mb-2 mt-3"><strong>Resume:</strong></p>
+            {% if profile_form.instance.resume %}
+                <a href="{{ profile_form.instance.resume.url }}" target="_blank" class="btn btn-outline-secondary btn-sm mb-2">View Uploaded Resume</a>
+            {% else %}
+                <span class="text-muted">No resume uploaded</span>
+            {% endif %}
+
+            <!-- ----------------------
+                 Resume Optimization Button
+            ---------------------- -->
+          <!-- Resume Optimization Button -->
+{% if resume_quota.remaining > 0 %}
+    <form method="post" action="{% url 'resume_optimizer:optimize_resume' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary mt-3">
+            Optimize Resume
+        </button>
+    </form>
+{% else %}
+    <button type="button" class="btn btn-secondary mt-3" disabled>
+        Resume Optimization Quota Reached
+    </button>
+{% endif %}
+
+        </div>
+
+        <!-- Completeness Circle -->
+        <div class="col-md-4 text-center">
+            <div class="progress-circle" style="--value: {{ completeness }};">
+                <span>{{ completeness }}%</span>
+            </div>
+            <div class="text-muted small">Profile Completeness</div>
+        </div>
+    </div>
+
+    <hr class="my-3">
+
+    <!-- Skills -->
+    <p class="mb-2"><strong>Skills:</strong></p>
+    <div class="d-flex flex-wrap gap-2">
+        {% for skill in skills %}
+        <span class="badge bg-success">{{ skill }}</span>
+        {% empty %}
+        <span class="text-muted">No skills added</span>
+        {% endfor %}
+    </div>
+
+    <div class="mt-4">
+        <a class="btn btn-success" href="?edit=1">Edit Profile</a>
+    </div>
+</div>
+
+{% else %}
+<!-- ======================
+       EDIT MODE (Improved UI)
+====================== -->
+ <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+<div class="row g-4">
+
+  <!-- ----------------------
+       Left: Profile Photo + Completeness
+  ---------------------- -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0 p-4">
+      <div class="text-center">
+
+        <img
+          id="imagePreview"
+          src="{% if request.user.profile_image %}{{ request.user.profile_image.url }}{% else %}{% static 'images/default_profile.jpg' %}{% endif %}"
+          class="rounded-circle shadow mb-3"
+          width="140"
+          height="140"
+          style="object-fit:cover; border:4px solid #95D5B2;"
+        >
+
+        <div class="mb-2 fw-bold" style="color:#081C15;">{{ request.user.display_name }}</div>
+        <div class="text-muted small mb-3">Update your photo & details</div>
+
+        <!-- Completeness Circle -->
+        <div class="progress-circle mb-2" style="--value: {{ completeness }};">
+          <span>{{ completeness }}%</span>
+        </div>
+        <div class="text-muted small">Profile Completeness</div>
+
+        <hr class="my-4">
+
+        <label class="form-label fw-semibold">Change Photo</label>
+        {{ user_form.profile_image }}
+        {% if user_form.profile_image.errors %}
+          <div class="text-danger small mt-1">{{ user_form.profile_image.errors|striptags }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ----------------------
+       Right: Form Sections
+  ---------------------- -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0 p-4">
+
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h5 class="mb-1" style="color:#081C15;">Edit Profile</h5>
+          <div class="text-muted small">Make your profile strong to get better job matches.</div>
+        </div>
+        <a class="btn btn-outline-success btn-sm" href="{% url 'my_profile' %}">Cancel</a>
+      </div>
+
+      {% if user_form.errors or profile_form.errors %}
+        <div class="alert alert-danger shadow-sm">
+          Please fix the errors below.
+        </div>
+      {% endif %}
+
+     
+
+        <!-- ======================
+             Basic Details
+        ====================== -->
+        <div class="p-3 rounded-3 mb-3" style="background:#D8F3DC;">
+          <div class="fw-bold mb-2" style="color:#081C15;">Basic Details</div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Name</label>
+              {{ user_form.display_name }}
+              {% if user_form.display_name.errors %}
+                <div class="text-danger small">{{ user_form.display_name.errors|striptags }}</div>
+              {% endif %}
+            </div>
+
+            {% for field in profile_form %}
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="text-danger small">{{ field.errors|striptags }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- ======================
+             Skills
+        ====================== -->
+        <div class="p-3 rounded-3 mb-3" style="background:#F7FFF9;">
+          <div class="fw-bold mb-2" style="color:#081C15;">Skills</div>
+
+          <div class="d-flex gap-2 mb-2">
+            <input type="text" id="skillInput" class="form-control" placeholder="Add skill (e.g. Python)">
+            <button type="button" class="btn btn-success" onclick="addSkill()">Add</button>
+          </div>
+
+          <div id="skillsContainer" class="d-flex flex-wrap gap-2"></div>
+          <input type="hidden" name="skills_json" id="skillsJson">
+
+          <div class="text-muted small mt-2">
+            Tip: Add 5–10 skills to get accurate recommendations.
+          </div>
+        </div>
+
+        <!-- ======================
+             Preferred Locations
+        ====================== -->
+        <div class="p-3 rounded-3 mb-3" style="background:#F7FFF9;">
+          <div class="fw-bold mb-2" style="color:#081C15;">Preferred Locations</div>
+
+          <div class="d-flex gap-2 mb-2">
+            <input type="text" id="locInput" class="form-control" placeholder="Add location (e.g. Chennai)">
+            <button type="button" class="btn btn-success" onclick="addLocation()">Add</button>
+          </div>
+
+          <div id="locContainer" class="d-flex flex-wrap gap-2"></div>
+          <input type="hidden" name="preferred_locations_json" id="prefLocJson">
+
+          <div class="text-muted small mt-2">
+            Tip: Add multiple cities (e.g. Chennai, Bangalore, Remote).
+          </div>
+        </div>
+
+        <!-- ======================
+             Actions
+        ====================== -->
+        <div class="d-flex gap-2 justify-content-end mt-3">
+          <button class="btn btn-success px-4" type="submit">Save Changes</button>
+          <a class="btn btn-outline-secondary px-4" href="{% url 'my_profile' %}">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+<!-- Resume Optimization -->
+<div class="p-3 rounded-3 mb-3" style="background:#F7FFF9;">
+  <div class="fw-bold mb-2" style="color:#081C15;">Resume</div>
+
+  {% if profile_form.instance.resume %}
+    <p>Uploaded: <a href="{{ profile_form.instance.resume.url }}" target="_blank">View Resume</a></p>
+  {% else %}
+    <p class="text-muted">No resume uploaded yet.</p>
+  {% endif %}
+
+  <div class="d-flex gap-2 mt-2">
+    <button type="button" class="btn btn-primary"
+            onclick="location.href='{% url 'optimize_resume' %}'">
+      Optimize Resume
+    </button>
+    
+    {% if request.user.usersubscription.plan %}
+    <small class="text-muted mt-2">
+      Remaining: {{ request.user.usersubscription.plan.max_resume_optimizations|default:0
+      - request.user.usersubscription.resume_optimizations_used }} /
+      {{ request.user.usersubscription.plan.max_resume_optimizations|default:0 }}
+    </small>
+    {% endif %}
+  </div>
+
+  <div class="text-muted small mt-2">
+    Optimize your resume to get suggestions and improve your score.
+  </div>
+</div>
+
+</div>
+
+<!-- ======================
+     JS (Preview + Chips)
+====================== -->
+<script>
+  // ----------------------
+  // Image preview
+  // ----------------------
+  const imgInput = document.getElementById("id_profile_image");
+  if (imgInput) {
+    imgInput.addEventListener("change", function(e){
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(){
+        document.getElementById("imagePreview").src = reader.result;
+      }
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ----------------------
+  // Skills chips
+  // ----------------------
+  let skills = {{ skills|safe }};
+  let preferredLocations = {{ preferred_locations|safe }};
+
+  function renderSkills() {
+    const container = document.getElementById("skillsContainer");
+    container.innerHTML = "";
+
+    skills.forEach((skill, index) => {
+      const badge = document.createElement("span");
+      badge.className = "badge bg-success d-flex align-items-center gap-1 py-2 px-3";
+      badge.style.borderRadius = "999px";
+      badge.innerHTML = skill + ` <span style="cursor:pointer; font-weight:900;" onclick="removeSkill(${index})">✕</span>`;
+      container.appendChild(badge);
+    });
+
+    document.getElementById("skillsJson").value = JSON.stringify(skills);
+  }
+
+  function addSkill() {
+    const input = document.getElementById("skillInput");
+    const value = input.value.trim();
+    if (!value) return;
+
+    // normalize: trim extra spaces
+    const normalized = value.replace(/\s+/g, " ");
+
+    if (!skills.map(s => s.toLowerCase()).includes(normalized.toLowerCase())) {
+      skills.push(normalized);
+      input.value = "";
+      renderSkills();
+    }
+  }
+
+  function removeSkill(index) {
+    skills.splice(index, 1);
+    renderSkills();
+  }
+
+  // ----------------------
+  // Location chips
+  // ----------------------
+  function renderLocations() {
+    const container = document.getElementById("locContainer");
+    container.innerHTML = "";
+
+    preferredLocations.forEach((loc, index) => {
+      const badge = document.createElement("span");
+      badge.className = "badge bg-success d-flex align-items-center gap-1 py-2 px-3";
+      badge.style.borderRadius = "999px";
+      badge.innerHTML = loc + ` <span style="cursor:pointer; font-weight:900;" onclick="removeLocation(${index})">✕</span>`;
+      container.appendChild(badge);
+    });
+
+    document.getElementById("prefLocJson").value = JSON.stringify(preferredLocations);
+  }
+
+  function addLocation() {
+    const input = document.getElementById("locInput");
+    const value = input.value.trim();
+    if (!value) return;
+
+    const normalized = value.replace(/\s+/g, " ");
+
+    if (!preferredLocations.map(l => l.toLowerCase()).includes(normalized.toLowerCase())) {
+      preferredLocations.push(normalized);
+      input.value = "";
+      renderLocations();
+    }
+  }
+
+  function removeLocation(index) {
+    preferredLocations.splice(index, 1);
+    renderLocations();
+  }
+
+  renderSkills();
+  renderLocations();
+</script>
+
+{% endif %}
+
+{% endblock %}
+
+
+
+<!--  -->
+
+
+# ----------------------
+# Candidate Dashboard View
+# ----------------------
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, get_object_or_404
+from .models import CandidateProfile
+
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+
+from subscriptions.models import UserSubscription
+from applications.models import JobApplication
+from meetings.models import MockInterview
+from consultant_sessions.models import ConsultantSession
+from assistant_bot.models import ChatMessage
+
+from assistant_bot.utils import chatbot_quota
+
+
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+
+from subscriptions.models import UserSubscription
+from applications.models import JobApplication
+from meetings.models import MockInterview
+from consultant_sessions.models import ConsultantSession
+
+from assistant_bot.utils import chatbot_quota
+
+
+@login_required
+def candidate_dashboard(request):
+    user = request.user
+
+    # Month start
+    month_start = timezone.now().replace(
+        day=1, hour=0, minute=0, second=0, microsecond=0
+    )
+
+    # Subscription
+    subscription = (
+        UserSubscription.objects
+        .filter(user=user)
+        .select_related("plan")
+        .first()
+    )
+
+    plan = subscription.plan if subscription and subscription.plan else None
+
+    # Limits (0 = unlimited, None = not included)
+    app_limit = plan.max_applications if plan else None
+    mock_limit = plan.max_mock_interviews if plan else None
+    consultant_limit = plan.consultant_sessions_per_month if plan else None
+    resume_limit = plan.max_resume_optimizations if plan else None
+
+    # Used counts (MONTHLY)
+    apps_used = JobApplication.objects.filter(candidate=user, applied_at__gte=month_start).count()
+
+    mock_used = MockInterview.objects.filter(candidate=user, created_at__gte=month_start).count()
+
+    consultant_used = ConsultantSession.objects.filter(candidate=user, created_at__gte=month_start).count()
+
+    resume_used = 0  # later
+
+    # Chatbot quota (uses your subscription.chatbot_queries_used)
+    chatbot_info = chatbot_quota(user)
+    chatbot_limit = chatbot_info["limit"]
+    chatbot_used = chatbot_info["used"]
+
+    # Helper: quota display
+    def quota(limit, used, unlimited_zero=False):
+        # Not included
+        if limit is None:
+            return {"limit": "Not Included", "used": used, "remaining": 0, "percent": 0}
+
+        # Unlimited if configured
+        if unlimited_zero and limit == 0:
+            return {"limit": "Unlimited", "used": used, "remaining": "Unlimited", "percent": 0}
+
+        # If 0 but not an unlimited feature => treat as 0
+        if limit == 0:
+            return {"limit": 0, "used": used, "remaining": 0, "percent": 0}
+
+        remaining = max(limit - used, 0)
+        percent = int((used / limit) * 100) if limit > 0 else 0
+        return {"limit": limit, "used": used, "remaining": remaining, "percent": percent}
+    
+    context = {
+        # applications: 0 means unlimited
+        "applications_quota": quota(app_limit, apps_used, unlimited_zero=True),
+
+        # chatbot: 0 means unlimited, None means not included
+        "chatbot_quota": quota(chatbot_limit, chatbot_used, unlimited_zero=True),
+
+        # mock interviews: Pro should be 0 => Not Included feel? (your plan uses 0 to show not included)
+        "mock_quota": quota(mock_limit, mock_used),
+
+        "consultant_quota": quota(consultant_limit, consultant_used),
+        "resume_quota": quota(resume_limit, resume_used),
+    }
+
+    return render(request, "users/candidate_dashboard.html", context)
+

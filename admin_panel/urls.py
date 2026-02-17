@@ -6,7 +6,11 @@ app_name = "admin_panel"
 urlpatterns = [
     path("", views.home, name="home"),
 
-    path("jobs/", views.jobs, name="jobs"),
+    # path("jobs/", views.jobs, name="jobs"),
+    path('jobs/', views.admin_job_list, name='admin_job_list'),
+    path('jobs/create/', views.admin_job_create, name='admin_job_create'),
+    path('jobs/<int:pk>/edit/',views.admin_job_edit, name='admin_job_edit'),
+    path('jobs/<int:pk>/delete/', views.admin_job_delete, name='admin_job_delete'),
 
     #Applicants
     path("applicants/", views.applicants, name="applicants"),

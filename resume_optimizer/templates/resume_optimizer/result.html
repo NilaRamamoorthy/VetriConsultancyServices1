@@ -1,0 +1,44 @@
+{# resume_optimizer/templates/resume_optimizer/result.html #}
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-5">
+
+    <div class="card shadow-sm p-4 mx-auto" style="max-width: 700px;">
+        <h4 class="mb-3">Resume Optimization Result</h4>
+
+        <!-- Resume Name -->
+        <p><strong>Resume:</strong> {{ resume_name }}</p>
+
+        <!-- Score -->
+        <div class="my-3">
+            <strong>Score:</strong>
+            <div class="progress" style="height: 25px;">
+                <div class="progress-bar" role="progressbar" style="width: {{ score }}%;" aria-valuenow="{{ score }}" aria-valuemin="0" aria-valuemax="100">
+                    {{ score }} / 100
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="mt-4">
+            <strong>Suggestions:</strong>
+            {% if suggestions %}
+                <ul class="list-group list-group-flush mt-2">
+                    {% for s in suggestions %}
+                        <li class="list-group-item">{{ s }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-success mt-2">Your resume looks good! No major suggestions.</p>
+            {% endif %}
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-4 d-flex justify-content-end gap-2">
+            <a href="{% url 'my_profile' %}" class="btn btn-outline-secondary">Back to Profile</a>
+            <a href="{% url 'candidate_dashboard' %}" class="btn btn-success">Go to Dashboard</a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

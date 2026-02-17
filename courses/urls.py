@@ -10,7 +10,7 @@ urlpatterns = [
     path("enroll/<int:course_id>/", views.start_enroll, name="start_enroll"),
 
     # Pro Plus options
-    path("enroll/<int:course_id>/options/", views.enroll_options, name="enroll_options"),
+    # path("enroll/<int:course_id>/options/", views.enroll_options, name="enroll_options"),
     path("enroll/<int:course_id>/free/", views.enroll_free_quota, name="enroll_free_quota"),
 
     # Paid checkout

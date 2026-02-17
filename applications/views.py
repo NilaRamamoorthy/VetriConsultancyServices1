@@ -11,9 +11,36 @@ from notifications.models import Notification  # ✅ NEW
 from .forms import JobApplyForm
 from .models import JobApplication
 from .utils import applications_used_this_month
+from datetime import date
+
+
+
+
+
+
+
+
+
 
 # ----------------------
 # Candidate: Apply to a job (Apply page + quota + notification)
+# ----------------------
+
+# ----------------------
+# Utility: enforce monthly reset
+# ----------------------
+def enforce_monthly_reset(subscription: UserSubscription):
+    """Resets usage counts if last_reset_date is not current month."""
+    today = date.today()
+    if not subscription.last_reset_date or subscription.last_reset_date.month != today.month:
+        subscription.applications_used = 0
+        subscription.mock_interviews_used = 0
+        subscription.consultant_sessions_used = 0
+        subscription.last_reset_date = today
+        subscription.save()
+
+# ----------------------
+# Candidate: Apply to a job
 # ----------------------
 @login_required
 def apply_to_job(request, job_id):
@@ -24,16 +51,22 @@ def apply_to_job(request, job_id):
     job = get_object_or_404(Job, id=job_id)
 
     # ----------------------
-    # Check monthly quota
+    # Get subscription
     # ----------------------
     sub = UserSubscription.objects.filter(user=request.user).select_related("plan").first()
 
-    limit = 20  # fallback Free
+    # Fallback Free limits
+    limit = 20
+    used = 0
+
     if sub and sub.plan:
-        limit = sub.plan.max_applications  # 0 = unlimited
+        enforce_monthly_reset(sub)
+        limit = sub.plan.max_applications or 0  # 0 = unlimited
+        used = sub.applications_used or 0
 
-    used = applications_used_this_month(request.user)
-
+    # ----------------------
+    # Check monthly quota
+    # ----------------------
     if limit != 0 and used >= limit:
         messages.error(request, f"Monthly application limit reached ({used}/{limit}). Upgrade to apply more.")
         return redirect("jobs:job_detail", job_id=job.id)
@@ -45,29 +78,26 @@ def apply_to_job(request, job_id):
         messages.info(request, "You already applied for this job.")
         return redirect("applications:my_applications")
 
-    # ----------------------
-    # Prefill: use candidate profile resume if exists
-    # ----------------------
-    profile_resume = None
-    if hasattr(request.user, "candidateprofile"):
-        profile_resume = getattr(request.user.candidateprofile, "resume", None)
+    profile_resume = getattr(getattr(request.user, "candidateprofile", None), "resume", None)
 
     if request.method == "POST":
         form = JobApplyForm(request.POST, request.FILES)
-
         if form.is_valid():
             app = form.save(commit=False)
             app.candidate = request.user
             app.job = job
-
-            # ----------------------
-            # If user did not upload resume now, use profile resume
-            # ----------------------
             if not app.resume_file and profile_resume:
                 app.resume_file = profile_resume
-
             try:
                 app.save()
+
+                # ----------------------
+                # Increment usage
+                # ----------------------
+                if sub and sub.plan:
+                    sub.applications_used += 1
+                    sub.save()
+
                 messages.success(request, "Application submitted successfully!")
 
                 # ----------------------
@@ -83,11 +113,9 @@ def apply_to_job(request, job_id):
                     )
 
                 return redirect("applications:my_applications")
-
             except IntegrityError:
                 messages.info(request, "You already applied for this job.")
                 return redirect("applications:my_applications")
-
     else:
         form = JobApplyForm()
 
@@ -98,7 +126,6 @@ def apply_to_job(request, job_id):
         "used": used,
         "limit": limit,
     })
-
 
 # ----------------------
 # Candidate: My Applications list

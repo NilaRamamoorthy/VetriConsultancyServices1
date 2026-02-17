@@ -29,7 +29,10 @@ urlpatterns = [
     path("notifications/", include("notifications.urls")),
     path('meetings/', include('meetings.urls')),
     path("admin-panel/", include("admin_panel.urls")),
-    path('assistant/', include('assistant_bot.urls', namespace="assistant_bot"))
+    path('assistant/', include('assistant_bot.urls', namespace="assistant_bot")),
+    path("consultant-sessions/", include("consultant_sessions.urls")),
+    path("resume/", include("resume_optimizer.urls")),
+
 
 
 

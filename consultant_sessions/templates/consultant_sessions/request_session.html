@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card shadow-sm p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="mb-0">Request Consultant Session</h4>
+      <div class="text-muted small">Remaining this month: {{ remaining }}</div>
+    </div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label">Topic</label>
+      {{ form.topic }}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Notes (optional)</label>
+      {{ form.notes }}
+    </div>
+
+    <button class="btn btn-success">Submit Request</button>
+    <a class="btn btn-outline-secondary" href="{% url 'consultant_sessions:my_sessions' %}">Cancel</a>
+  </form>
+</div>
+
+{% endblock %}
